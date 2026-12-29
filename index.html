@@ -40,14 +40,45 @@
     };
   </script>
 
+  <link id="theme-google-fonts" rel="stylesheet" />
+  <style id="theme-font-faces"></style>
   <style>
+    body { background-color: var(--theme-page, #fff); color: var(--theme-text, #2c251f); }
+    body.font-sans { font-family: var(--theme-body-font, Inter, sans-serif); }
+    body .font-serif { font-family: var(--theme-heading-font, "Playfair Display", Georgia, serif); }
+    body .text-warmDark { color: var(--theme-text, #2c251f); }
+    body button.bg-warmDark.text-white, body a.bg-warmDark.text-white {
+      background-color: var(--theme-accent, #2c251f);
+      color: var(--theme-button-text, #fff);
+    }
+    body button.bg-warmDark.text-white:hover, body a.bg-warmDark.text-white:hover {
+      background-color: color-mix(in srgb, var(--theme-accent, #2c251f) 88%, var(--theme-button-text, #fff));
+    }
+    body > header { background-color: var(--theme-header, #fff); color: var(--theme-headerText, #2c251f); }
+    #header-author-name, #header-author-subtitle,
+    body > header .header-theme-control { color: var(--theme-headerText, #2c251f); }
+    #catalog-section { background-color: var(--theme-catalog, #fbf4e2); }
+    #items-grid article { background-color: var(--theme-card, #fff); }
+    body footer { background-color: var(--theme-footer, #c9b18f); color: var(--theme-footerText, #2c251f); }
+    body footer :is(.text-warmDark, .text-warmMuted, [class*="text-warmDark/"]) { color: inherit; }
+    .promo-badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: .2rem .52rem;
+      background: #c62828;
+      color: #fff;
+      font-size: .72rem;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    .promo-badge-on-image { position: absolute; top: .75rem; right: .75rem; z-index: 2; }
+    .product-price { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .5rem; }
     html {
       scroll-behavior: smooth;
     }
 
     body {
-      background-color: #ffffff;
-      color: #2C251F;
       overflow-x: hidden;
     }
 
@@ -82,19 +113,21 @@
 
     .ribbon-banner-left {
       position: absolute;
-      top: 26px;
-      left: -34px;
-      width: 164px;
-      background-color: #C62828;
-      color: #ffffff;
-      text-align: center;
-      font-size: 0.7rem;
+      top: 33px;
+      left: -40px;
+      width: 168px;
+      height: 23px;
+      display: grid;
+      place-items: center;
+      background: #c62828;
+      color: #fff;
+      font-family: Inter, sans-serif;
+      font-size: var(--ribbon-size, 11px);
       font-weight: 700;
-      letter-spacing: 0.06em;
-      padding: 6px 0;
+      letter-spacing: .025em;
+      white-space: nowrap;
       transform: rotate(-45deg);
-      box-shadow: 0 3px 8px rgba(44, 37, 31, 0.28);
-      text-transform: uppercase;
+      box-shadow: 0 2px 5px #2c251f40;
     }
 
     /* Посивяване при изчерпана наличност */
@@ -241,7 +274,7 @@
           onclick="openFavoritesModal()"
           aria-label="Любими артикули"
           title="Любими артикули"
-          class="relative p-2.5 rounded-2xl border border-stone-200 bg-white hover:bg-creamSoft transition flex items-center justify-center"
+          class="header-theme-control relative p-2.5 rounded-2xl border border-stone-200 bg-white hover:bg-creamSoft transition flex items-center justify-center"
         >
           <svg class="w-5 h-5 text-heartPink fill-heartPink" viewBox="0 0 24 24">
             <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
@@ -1079,6 +1112,7 @@
        5. ПРИЛАГАНЕ НА СЪДЪРЖАНИЕТО (ЛОГО, ПОДСТРАНИЦИ, ФУТЪР, СОЦИАЛНИ)
        ===================================================================== */
     function applySiteContent() {
+      applyAppearance(siteData.theme, document.documentElement);
       const authorName = siteData.authorName || 'Авторски каталог';
       const usesFormerAuthorName = authorName.trim() === 'Елена Маринова';
       const headerAuthorName = usesFormerAuthorName ? DEFAULT_SITE_DATA.authorName : authorName;
@@ -1640,7 +1674,7 @@
               <div class="min-w-0 flex-1">
                 <span class="block text-sm font-semibold text-warmDark truncate">${escapeHtml(item.title)}</span>
                 <div class="flex items-center gap-2 mt-0.5">
-                  <span class="text-xs font-medium text-warmMuted">${escapeHtml(item.price || 'По запитване')}</span>
+                  <span class="text-xs font-medium text-warmMuted">${renderPrice(item, true)}</span>
                   ${item.hasGift && inStock ? `<span class="px-1.5 py-0.5 rounded bg-red-50 text-giftRed text-[10px] font-bold">${escapeHtml(item.giftText || '+ ПОДАРЪК')}</span>` : ''}
                   ${!inStock ? `<span class="px-1.5 py-0.5 rounded bg-stone-200 text-stone-600 text-[10px] font-semibold">Очакваме наличност</span>` : ''}
                 </div>
@@ -1838,13 +1872,14 @@
             <!-- Червена диагонална лента "+ ПОДАРЪК" -->
             ${hasGift ? `
               <div class="ribbon-corner-left">
-                <div class="ribbon-banner-left">${escapeHtml(item.giftText || '+ ПОДАРЪК')}</div>
+                ${renderRibbon(item.giftText)}
               </div>
             ` : ''}
 
             <!-- Изображение (кликаемо за детайли дори при изчерпана наличност) -->
             <div onclick="openDetailsModal('${escapeHtml(idStr)}')" class="item-cover-wrap relative h-60 sm:h-64 cursor-pointer overflow-hidden border-b border-stone-100">
               ${renderItemGallery(item)}
+              ${renderDiscountBadge(item, true)}
 
               ${!inStock ? `
                 <div class="pointer-events-none absolute inset-0 bg-stone-900/25 flex items-center justify-center p-4">
@@ -1897,7 +1932,7 @@
                 <div class="pt-3 border-t border-stone-100 flex items-center justify-between">
                   <div>
                     <span class="block text-[11px] text-warmMuted">Цена</span>
-                    <span class="font-bold text-sm sm:text-base text-warmDark">${escapeHtml(item.price || 'По запитване')}</span>
+                    <span class="font-bold text-sm sm:text-base text-warmDark">${renderPrice(item)}</span>
                   </div>
                   <button onclick="openDetailsModal('${escapeHtml(idStr)}')" class="text-xs font-medium text-warmMuted underline hover:text-warmDark">
                     Детайли
@@ -1977,7 +2012,7 @@
             <div class="min-w-0">
               <h4 class="font-serif font-bold text-sm text-warmDark truncate">${escapeHtml(item.title)}</h4>
               <p class="text-xs text-warmMuted mt-0.5">
-                ${escapeHtml(item.price || 'По запитване')} ${!inStock ? '• Очакваме наличност' : ''}
+                ${renderPrice(item, true)} ${!inStock ? '• Очакваме наличност' : ''}
               </p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
@@ -2014,6 +2049,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-6">
           <div class="sm:col-span-5 min-w-0 self-start rounded-2xl overflow-hidden border border-stone-200 relative ${inStock ? '' : 'grayscale opacity-80'}">
             ${renderItemGallery(item, true)}
+            ${renderDiscountBadge(item, true)}
           </div>
           <div class="sm:col-span-7 flex flex-col justify-between space-y-4">
             <div class="space-y-3">
@@ -2043,7 +2079,7 @@
             <div class="pt-4 border-t border-stone-100 flex items-center justify-between gap-3">
               <div>
                 <span class="block text-[11px] text-warmMuted">Цена</span>
-                <span class="font-bold text-base sm:text-lg text-warmDark">${escapeHtml(item.price || 'По запитване')}</span>
+                <span class="font-bold text-base sm:text-lg text-warmDark">${renderPrice(item)}</span>
               </div>
               ${inStock ? `
                 <button onclick="closeModal('details-modal'); openInquiryModal('${escapeHtml(idStr)}')" class="px-5 py-2.5 rounded-xl bg-warmDark text-white text-sm font-medium hover:bg-warmMuted transition">
@@ -2232,159 +2268,295 @@
       if (event.target.id === id) closeModal(id);
     }
 
-    /* =====================================================================
-       13. ПРАЗНИЧНИ И СЕЗОННИ CANVAS АНИМАЦИИ (6 ШАБЛОНА, САМО ОТ АДМИНА)
-       'none' | 'winter' | 'halloween' | 'easter' | 'spring' | 'autumn'
-       ===================================================================== */
     function initSeasonCanvas() {
-      const canvas = document.getElementById('season-canvas');
-      const section = document.getElementById('catalog-section');
-      if (!canvas || !section) return;
+      renderSeason(document.getElementById('season-canvas'), siteData.animation);
+    }
 
-      const mode = String(siteData.animation || 'none').toLowerCase();
-      if (mode === 'none') {
-        canvas.style.display = 'none';
-        return;
-      }
+    function discountPercent(item) {
+      const percent = Number(item.discountPercent);
+      return item.hasDiscount === true && item.inStock !== false &&
+        Number.isInteger(percent) && percent >= 1 && percent <= 99 &&
+        typeof item.promoPrice === 'string' && item.promoPrice.trim() ? percent : 0;
+    }
 
+    function renderDiscountBadge(item, onImage = false) {
+      const percent = discountPercent(item);
+      return percent ? `<span class="promo-badge${onImage ? ' promo-badge-on-image' : ''}">-${percent}%</span>` : '';
+    }
+
+    function renderPrice(item, showBadge = false) {
+      const original = escapeHtml(item.price || 'По запитване');
+      if (!discountPercent(item)) return original;
+      return `<span class="product-price">
+        <span class="line-through text-warmMuted text-xs">${original}</span>
+        <strong class="text-giftRed font-bold">${escapeHtml(item.promoPrice)}</strong>
+        ${showBadge ? renderDiscountBadge(item) : ''}
+      </span>`;
+    }
+
+    const ribbonMeasure = document.createElement('canvas').getContext('2d');
+
+    function renderRibbon(text) {
+      const label = Array.from(String(text || '+ ПОДАРЪК').toLocaleUpperCase('bg')).slice(0, 20).join('');
+      const baseSize = label.length > 11 ? 9.5 : 11;
+      ribbonMeasure.font = `700 ${baseSize}px Inter, sans-serif`;
+      const width = ribbonMeasure.measureText(label).width + label.length * .3;
+      const size = Math.min(baseSize, baseSize * 101 / Math.max(1, width));
+      return `<div class="ribbon-banner-left" style="--ribbon-size:${size.toFixed(2)}px">${escapeHtml(label)}</div>`;
+    }
+
+    const SEASON_THEMES = [
+      ['Коледа и зима', [
+        ['winter', 'Нежен снеговалеж', '❄︎ ❅ ❆', '#7497ad'],
+        ['winter-gifts', 'Подаръци и елхови играчки', '🎁 🔴 🔔', '#98624c'],
+        ['winter-gold', 'Златни зимни искри', '✦ ✧ ⋆', '#aa7b24'],
+        ['winter-corners', 'Коледни клонки', '🌲 🎅 🎁', '#436758', true]
+      ]],
+      ['Нова година', [
+        ['new-year', 'Златни и сребърни конфети', '✦ ▪ ✧ ▫', '#a67c29'],
+        ['new-year-frame', 'Златни фойерверки', '✺ ✷ ✦', '#a67c29', true]
+      ]],
+      ['Свети Валентин · 14 февруари', [
+        ['valentine', 'Сърца и розови листенца', '♥ 🌹 ❧', '#b24c65'],
+        ['valentine-corners', 'Сърца и панделки', '♥ 🎀 ♥', '#ad516b', true]
+      ]],
+      ['Баба Марта · 1 март', [
+        ['marta', 'Мартенички и пискюли', '🧶 🎀 ♢', '#bb3541'],
+        ['marta-corners', 'Усукани мартеници', '♢ 🎀 ♢', '#bb3541', true]
+      ]],
+      ['Освобождението · 3 март', [
+        ['liberation', 'Бели, зелени и червени листенца', '❧ ❧ ❧', '#ffffff #298363 #bb4145'],
+        ['liberation-corners', 'Трицветни венци', '❧ ❧ ❧', '#ffffff #298363 #bb4145', true]
+      ]],
+      ['Ден на жената · 8 март', [
+        ['womens-day', 'Лалета и пролетен цвят', '🌷 ❀ 🌼', '#ac5b76'],
+        ['womens-day-corners', 'Пролетни букети', '🌷 💐 🌸', '#9a5675', true]
+      ]],
+      ['Пролет', [
+        ['spring', 'Вишневи листенца', '❀ 🌸 ❋', '#c47996'],
+        ['spring-butterflies', 'Пеперуди и листенца', '🦋 ❀ ❧', '#82936a'],
+        ['spring-corners', 'Ботанически орнаменти', '❧ 🌿 ❀', '#63856b', true]
+      ]],
+      ['Великден', [
+        ['easter', 'Пастелни писани яйца', '🥚', '#b287b3'],
+        ['easter-bunnies', 'Зайчета и пролетни цветя', '🐇 🌼 ❀', '#9d8850'],
+        ['easter-corners', 'Зайчета, яйца и върбови клонки', '🐇 🥚 🌿', '#788e60', true]
+      ]],
+      ['Лято', [
+        ['summer', 'Слънчев прашец и маргаритки', '✦ 🌼 ⋆', '#bb8b32'],
+        ['summer-coast', 'Миди и слънца', '🐚 ☀︎ ✧', '#af8251'],
+        ['summer-frame', 'Слънчева ботаническа рамка', '☀︎ 🌿 🌼', '#ad8633', true]
+      ]],
+      ['Есен', [
+        ['autumn', 'Есенни листа', '🍁 🍂 ❧', '#a96039'],
+        ['autumn-corners', 'Листа и жълъди', '🍂 🌰 🍁', '#995e3f', true]
+      ]],
+      ['Хелоуин', [
+        ['halloween', 'Тикви, паяжини и прилепи', '🎃 🕸️ 🦇', '#9f5d46'],
+        ['halloween-ghosts', 'Призрачета и звезди', '👻 ✦ ⋆', '#78618f'],
+        ['halloween-corners', 'Тикви и паяжини', '🕸️ 🎃 🦇', '#8e5344', true]
+      ]],
+      ['Литературни', [
+        ['literary', 'Книги, пера и звезди', '📖 🪶 ✦', '#8c7059'],
+        ['literary-corners', 'Винтидж книжен орнамент', '❦ 📖 ❧', '#907555', true]
+      ]]
+    ];
+
+    const THEME_OPTIONS = new Map(SEASON_THEMES.flatMap(([, options]) => options).map(option => [option[0], option]));
+
+    function renderSeason(canvas, mode) {
+      const host = canvas.parentElement;
+      const option = THEME_OPTIONS.get(mode);
+      canvas.hidden = !option;
+      if (!option) return () => {};
+
+      const [, , symbols, palette, isStatic] = option;
+      const glyphs = symbols.split(' ');
+      const colors = palette.split(' ');
       const ctx = canvas.getContext('2d');
-      const count = mode === 'halloween' ? 18 : 26;
-      let particles = [];
+      const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      let width, height, frame;
+      const particles = Array.from({ length: 32 }, () => ({
+        x: Math.random(), y: Math.random(), size: 9 + Math.random() * 11,
+        speed: 12 + Math.random() * 20, phase: Math.random() * Math.PI * 2
+      }));
 
-      function resizeCanvas() {
-        canvas.width = section.clientWidth;
-        canvas.height = section.clientHeight;
+      function drawSymbol(index, x, y, size, angle = 0) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.fillStyle = colors[index % colors.length];
+        if (mode === 'easter' || (mode === 'easter-corners' && index % glyphs.length === 1)) {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, size * .33, size * .46, 0, 0, Math.PI * 2);
+          ctx.fillStyle = ['#da94ab', '#9cbebb', '#e1bb79'][index % 3];
+          ctx.fill();
+          ctx.clip();
+          ctx.fillStyle = '#fff9ec';
+          ctx.fillRect(-size, -size * .08, size * 2, size * .1);
+          ctx.fillRect(-size, size * .11, size * 2, size * .06);
+        } else {
+          ctx.font = `${size}px Georgia, serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(glyphs[index % glyphs.length], 0, 0);
+        }
+        ctx.restore();
       }
 
-      function createParticle(randomY = false) {
-        const w = canvas.width || window.innerWidth;
-        const h = canvas.height || 600;
-        return {
-          x: Math.random() * w,
-          y: randomY ? Math.random() * h : -28,
-          size: 6 + Math.random() * 7,
-          speedY: 0.35 + Math.random() * 0.75,
-          speedX: (Math.random() - 0.5) * 0.55,
-          angle: Math.random() * Math.PI * 2,
-          spin: (Math.random() - 0.5) * 0.02,
-          opacity: 0.22 + Math.random() * 0.32,
-          phase: Math.random() * Math.PI * 2,
-          variant: Math.floor(Math.random() * 3)
-        };
-      }
-
-      resizeCanvas();
-      for (let i = 0; i < count; i++) particles.push(createParticle(true));
-
-      window.addEventListener('resize', resizeCanvas);
-      if (typeof ResizeObserver !== 'undefined') {
-        new ResizeObserver(resizeCanvas).observe(section);
-      }
-
-      function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        for (let i = 0; i < particles.length; i++) {
-          const p = particles[i];
-          p.y += p.speedY;
-          p.x += p.speedX + Math.sin(p.y * 0.015 + p.phase) * 0.35;
-          p.angle += p.spin;
-
-          if (p.y > canvas.height + 32) {
-            particles[i] = createParticle(false);
-            continue;
-          }
-
+      function drawOrnaments() {
+        const size = Math.min(width * .23, height * .48, 94);
+        ctx.globalAlpha = .72;
+        for (const [x, y, sx, sy] of [[0, 0, 1, 1], [width, 0, -1, 1], [0, height, 1, -1], [width, height, -1, -1]]) {
           ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.angle);
-          ctx.globalAlpha = p.opacity;
-
-          if (mode === 'winter' || mode === 'snow') {
-            // Нежни зимни снежинки
-            ctx.strokeStyle = '#8C7B6B';
-            ctx.fillStyle = '#8C7B6B';
-            ctx.lineWidth = 1.1;
+          ctx.translate(x, y);
+          ctx.scale(sx, sy);
+          ctx.lineWidth = 1.4;
+          colors.forEach((color, index) => {
+            ctx.strokeStyle = color;
+            const offset = 9 + index * 4;
             ctx.beginPath();
-            ctx.arc(0, 0, p.size * 0.28, 0, Math.PI * 2);
-            ctx.fill();
-            for (let k = 0; k < 3; k++) {
-              ctx.rotate(Math.PI / 3);
-              ctx.beginPath();
-              ctx.moveTo(-p.size, 0);
-              ctx.lineTo(p.size, 0);
-              ctx.stroke();
-            }
-          } else if (mode === 'halloween') {
-            // Хелоуин: мини тикви, паяжини и силуети на прилепи
-            if (p.variant === 0) {
-              // Мини тиква
-              ctx.fillStyle = '#D97706';
-              ctx.beginPath();
-              ctx.ellipse(0, 1, p.size * 0.9, p.size * 0.72, 0, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.fillStyle = '#4D7C0F';
-              ctx.fillRect(-1.5, -p.size * 0.9, 3, p.size * 0.45);
-            } else if (p.variant === 1) {
-              // Паяжина
-              ctx.strokeStyle = '#6B5E53';
-              ctx.lineWidth = 0.9;
-              for (let r = 0; r < 4; r++) {
-                ctx.rotate(Math.PI / 4);
-                ctx.beginPath();
-                ctx.moveTo(-p.size, 0);
-                ctx.lineTo(p.size, 0);
-                ctx.stroke();
-              }
-              ctx.beginPath();
-              ctx.arc(0, 0, p.size * 0.5, 0, Math.PI * 2);
-              ctx.stroke();
-            } else {
-              // Силует на прилеп
-              ctx.fillStyle = '#3F352E';
-              ctx.beginPath();
-              ctx.moveTo(0, 0);
-              ctx.quadraticCurveTo(-p.size * 0.6, -p.size * 0.7, -p.size * 1.1, 0);
-              ctx.quadraticCurveTo(-p.size * 0.5, p.size * 0.25, 0, p.size * 0.35);
-              ctx.quadraticCurveTo(p.size * 0.5, p.size * 0.25, p.size * 1.1, 0);
-              ctx.quadraticCurveTo(p.size * 0.6, -p.size * 0.7, 0, 0);
-              ctx.fill();
-            }
-          } else if (mode === 'easter') {
-            // Великден: пастелни яйчица с лентичка и пролетни точки
-            const colors = ['#F4A7B9', '#A7D7C5', '#F6D58E'];
-            ctx.fillStyle = colors[p.variant];
-            ctx.beginPath();
-            ctx.ellipse(0, 0, p.size * 0.68, p.size * 0.92, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-            ctx.lineWidth = 1.4;
-            ctx.beginPath();
-            ctx.moveTo(-p.size * 0.58, 0);
-            ctx.lineTo(p.size * 0.58, 0);
+            ctx.moveTo(size * 1.28, offset);
+            ctx.bezierCurveTo(size * .55, offset, offset, size * .24, offset, size);
             ctx.stroke();
-          } else if (mode === 'spring') {
-            // Пролет: нежни розови цветчета
-            ctx.fillStyle = p.variant === 0 ? '#F4A7B9' : '#F9C6D3';
-            ctx.beginPath();
-            ctx.ellipse(0, 0, p.size * 0.9, p.size * 0.48, 0, 0, Math.PI * 2);
-            ctx.fill();
-          } else if (mode === 'autumn') {
-            // Есен: топли есенни листа
-            const leafColors = ['#C96A3B', '#D49B38', '#A85432'];
-            ctx.fillStyle = leafColors[p.variant];
-            ctx.beginPath();
-            ctx.ellipse(0, 0, p.size, p.size * 0.52, 0, 0, Math.PI * 2);
-            ctx.fill();
+          });
+          if (mode === 'marta-corners') {
+            for (const [strand, color] of ['#bd3442', '#fffaf1'].entries()) {
+              ctx.strokeStyle = color;
+              ctx.lineWidth = 2.6;
+              ctx.beginPath();
+              for (let i = 0; i <= size; i += 2) {
+                const y = 15 + i * .42 + Math.sin(i * .3 + strand * Math.PI) * 4;
+                if (i === 0) ctx.moveTo(i, y);
+                else ctx.lineTo(i, y);
+              }
+              ctx.stroke();
+            }
           }
-
+          ctx.scale(sx, sy);
+          drawSymbol(0, sx * size * .59, sy * size * .22, size * .32, sx * .18);
+          drawSymbol(1, sx * size * .37, sy * size * .46, size * .39);
+          drawSymbol(2, sx * size * .2, sy * size * .76, size * .27, -sx * .24);
           ctx.restore();
         }
-
-        requestAnimationFrame(draw);
       }
 
-      requestAnimationFrame(draw);
+      let previous = 0;
+      function draw(time) {
+        const elapsed = previous ? Math.min((time - previous) / 1000, .05) : 0;
+        previous = time;
+        ctx.clearRect(0, 0, width, height);
+        if (isStatic) {
+          drawOrnaments();
+          return;
+        }
+        const rising = /^(new-year|valentine|womens-day|summer|literary|halloween-ghosts)/.test(mode);
+        const count = Math.round(Math.min(32, Math.max(13, width * height / 15000)));
+        particles.slice(0, count).forEach((particle, index) => {
+          if (!motion.matches) particle.y = (particle.y + (rising ? -1 : 1) * elapsed * particle.speed / height + 1) % 1;
+          const y = particle.y * (height + 44) - 22;
+          const phase = particle.phase + (motion.matches ? 0 : time / 1800);
+          ctx.globalAlpha = colors.length > 1 && index % colors.length === 0 ? .82 : .48;
+          drawSymbol(index, particle.x * width + Math.sin(phase) * 15, y, particle.size, Math.sin(phase) * .45);
+        });
+        if (!motion.matches) frame = requestAnimationFrame(draw);
+      }
+
+      function redraw() {
+        cancelAnimationFrame(frame);
+        previous = 0;
+        width = Math.max(host.clientWidth, 1);
+        height = Math.max(host.clientHeight, 1);
+        const scale = Math.min(devicePixelRatio || 1, 2, 4096 / Math.max(width, height));
+        canvas.width = Math.ceil(width * scale);
+        canvas.height = Math.ceil(height * scale);
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        draw(performance.now());
+      }
+
+      const observer = new ResizeObserver(redraw);
+      observer.observe(host);
+      motion.addEventListener('change', redraw);
+      redraw();
+      return () => {
+        cancelAnimationFrame(frame);
+        observer.disconnect();
+        motion.removeEventListener('change', redraw);
+        canvas.hidden = true;
+      };
+    }
+
+    const THEME_COLORS = {
+      header: ['Фон на горната лента', '#ffffff'],
+      headerText: ['Текст на горната лента', '#2c251f'],
+      page: ['Фон на страницата', '#ffffff'],
+      catalog: ['Фон на каталога', '#fbf4e2'],
+      card: ['Фон на продуктовите карти', '#ffffff'],
+      footer: ['Фон на футъра', '#c9b18f'],
+      footerText: ['Текст на футъра', '#2c251f'],
+      accent: ['Бутони и акценти', '#2c251f'],
+      text: ['Основен текст', '#2c251f']
+    };
+    const GOOGLE_FONTS = [
+      'Playfair Display', 'Inter', 'Cormorant Garamond', 'Lora', 'Merriweather',
+      'Montserrat', 'Open Sans', 'PT Serif', 'PT Sans', 'Caveat',
+      'Marck Script', 'Nunito', 'Raleway', 'Comfortaa'
+    ];
+    const FONT_FORMATS = { woff2: 'woff2', woff: 'woff', ttf: 'truetype', otf: 'opentype' };
+
+    function customFontsFor(theme) {
+      if (!Array.isArray(theme?.customFonts)) return [];
+      return theme.customFonts.filter(font => {
+        if (!font || typeof font.name !== 'string' || !font.name.trim() ||
+            !Object.hasOwn(FONT_FORMATS, font.format) || typeof font.url !== 'string') return false;
+        return /^https:\/\/[^\s]+$/i.test(font.url) ||
+          /^data:[\w+./-]*;base64,[A-Za-z0-9+/]+=*$/i.test(font.url);
+      });
+    }
+
+    function themeColor(theme, key) {
+      const color = theme?.colors?.[key];
+      return /^#[\da-f]{6}$/i.test(color || '') ? color : THEME_COLORS[key][1];
+    }
+
+    function applyAppearance(theme, target) {
+      for (const key of Object.keys(THEME_COLORS)) {
+        target.style.setProperty('--theme-' + key, themeColor(theme, key));
+      }
+      const accent = themeColor(theme, 'accent');
+      const [r, g, b] = accent.slice(1).match(/../g).map(value => {
+        const v = parseInt(value, 16) / 255;
+        return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+      });
+      target.style.setProperty('--theme-button-text', .2126 * r + .7152 * g + .0722 * b > .179 ? '#171717' : '#ffffff');
+
+      const fonts = customFontsFor(theme);
+      const requested = new Set();
+      const rules = new Map();
+      for (const [role, fallback] of [['heading', 'Playfair Display'], ['body', 'Inter']]) {
+        const selection = theme?.[role + 'Font'] || fallback;
+        const customIndex = fonts.findIndex(font => font.name === selection);
+        let family = fallback;
+        if (customIndex >= 0) {
+          const font = fonts[customIndex];
+          family = 'Catalog uploaded ' + customIndex;
+          rules.set(family, `@font-face{font-family:"${family}";src:url(${JSON.stringify(font.url)}) format("${FONT_FORMATS[font.format]}");font-weight:100 900;font-display:swap}`);
+        } else if (GOOGLE_FONTS.includes(selection)) {
+          family = selection;
+          if (family !== fallback) requested.add(family);
+        }
+        const stack = role === 'heading' ? '"Playfair Display", Georgia, serif' : 'Inter, sans-serif';
+        target.style.setProperty('--theme-' + role + '-font', `"${family}", ${stack}`);
+      }
+      const css = [...rules.values()].join('\n');
+      const fontStyle = document.getElementById('theme-font-faces');
+      if (fontStyle.textContent !== css) fontStyle.textContent = css;
+      const link = document.getElementById('theme-google-fonts');
+      const href = requested.size ? 'https://fonts.googleapis.com/css2?' +
+        [...requested].sort().map(font => 'family=' + encodeURIComponent(font) +
+          (font === 'Marck Script' ? '' : ':wght@400;700')).join('&') + '&display=swap' : '';
+      if (href && link.getAttribute('href') !== href) link.href = href;
+      if (!href) link.removeAttribute('href');
     }
 
     function escapeHtml(str) {
