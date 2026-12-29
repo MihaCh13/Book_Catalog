@@ -98,6 +98,33 @@
     }
 
     /* Посивяване при изчерпана наличност */
+    .product-book-shadow {
+      filter: drop-shadow(3px 7px 5px rgba(44, 37, 31, .25));
+    }
+
+    .product-gallery-track {
+      scrollbar-width: none;
+      overscroll-behavior-x: contain;
+    }
+
+    .product-gallery-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 2rem;
+      height: 2rem;
+      border: 1px solid #e7e1db;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .94);
+      color: #2c251f;
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .product-gallery-thumb[aria-current="true"] {
+      border-color: #2c251f;
+    }
+
     .item-out-of-stock .item-cover-wrap {
       filter: grayscale(100%);
       opacity: 0.76;
@@ -155,9 +182,9 @@
       >
         <div
           id="header-logo-wrap"
-          class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-warmDark text-cream font-serif font-bold text-lg sm:text-xl flex items-center justify-center shadow-sm overflow-hidden group-hover:opacity-90 transition shrink-0"
+          class="w-10 h-10 sm:w-11 sm:h-11 aspect-square rounded-2xl bg-warmDark text-cream font-serif font-bold text-lg sm:text-xl flex items-center justify-center overflow-hidden group-hover:opacity-90 transition shrink-0"
         >
-          Е
+          Т
         </div>
         <div class="leading-tight">
           <span
@@ -757,7 +784,7 @@
        ===================================================================== */
     const DEFAULT_SITE_DATA = {
       logoUrl: '',
-      logoInitial: 'Е',
+      logoInitial: 'Т',
       authorName: 'Теофана Налбантова',
       authorSubtitle: 'Авторски каталог',
       animation: 'winter', // 'none' | 'winter' | 'halloween' | 'easter' | 'spring' | 'autumn'
@@ -1053,27 +1080,32 @@
        ===================================================================== */
     function applySiteContent() {
       const authorName = siteData.authorName || 'Авторски каталог';
-      const initial = (siteData.logoInitial || authorName.charAt(0) || 'А').trim();
+      const usesFormerAuthorName = authorName.trim() === 'Елена Маринова';
+      const headerAuthorName = usesFormerAuthorName ? DEFAULT_SITE_DATA.authorName : authorName;
+      const logoInitial = (siteData.logoInitial || '').trim();
+      const initial = (usesFormerAuthorName && logoInitial === 'Е' ? '' : logoInitial)
+        || headerAuthorName.charAt(0) || 'А';
       const email = (siteData.contact && siteData.contact.email) || 'author@example.com';
 
       document.title = `${authorName} — ${siteData.authorSubtitle || 'Авторски каталог'}`;
 
       // Лого в хедъра: изображение или инициал
       const logoWrap = document.getElementById('header-logo-wrap');
-      if ((siteData.logoUrl || '').trim()) {
-        logoWrap.innerHTML = `
-          <img
-            src="${escapeHtml(siteData.logoUrl)}"
-            alt="${escapeHtml(authorName)}"
-            class="w-full h-full object-cover"
-            onerror="this.parentElement.innerHTML='${escapeHtml(initial)}';"
-          />
-        `;
-      } else {
+      const showInitial = () => {
+        logoWrap.classList.replace('bg-transparent', 'bg-warmDark');
         logoWrap.textContent = initial;
+      };
+      if ((siteData.logoUrl || '').trim()) {
+        logoWrap.classList.replace('bg-warmDark', 'bg-transparent');
+        logoWrap.innerHTML = `
+          <img src="${escapeHtml(siteData.logoUrl)}" alt="${escapeHtml(headerAuthorName)}" class="w-full h-full object-contain" />
+        `;
+        logoWrap.firstElementChild.addEventListener('error', showInitial);
+      } else {
+        showInitial();
       }
 
-      document.getElementById('header-author-name').textContent = authorName;
+      document.getElementById('header-author-name').textContent = headerAuthorName;
       document.getElementById('header-author-subtitle').textContent = siteData.authorSubtitle || 'Авторски каталог';
 
       // Страница "За автора"
@@ -1697,17 +1729,20 @@
     /* =====================================================================
        9. КАТАЛОГ С АРТИКУЛИ (КНИГИ, КОМПЛЕКТИ, ДРУГИ)
        ===================================================================== */
-    function renderItemImageMarkup(item) {
-      if ((item.imageUrl || '').trim()) {
+    function renderItemImageMarkup(item, url = item.imageUrl) {
+      if (url) {
+        const shadow = item.type === 'book' ? 'product-book-shadow' : '';
         return `
-          <img
-            src="${escapeHtml(item.imageUrl)}"
-            alt="${escapeHtml(item.title)}"
-            class="w-full h-full object-cover"
-            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-          />
-          <div style="display:none; background-color:${escapeHtml(item.coverColor || '#E7D4B5')};" class="w-full h-full flex-col items-center justify-center p-6 text-center">
-            <span class="font-serif font-bold text-lg text-warmDark">${escapeHtml(item.title)}</span>
+          <div class="w-full h-full bg-creamSoft p-6 flex items-center justify-center">
+            <img
+              src="${escapeHtml(url)}"
+              alt="${escapeHtml(item.title)}"
+              class="max-w-full max-h-full object-contain ${shadow}"
+              loading="lazy"
+              draggable="false"
+              onerror="this.hidden=true; this.nextElementSibling.hidden=false;"
+            />
+            <span hidden class="font-serif font-bold text-lg text-warmDark text-center">${escapeHtml(item.title)}</span>
           </div>
         `;
       }
@@ -1722,6 +1757,56 @@
           </div>
         </div>
       `;
+    }
+
+    function renderItemGallery(item, showThumbnails = false) {
+      const extras = Array.isArray(item.galleryImages) ? item.galleryImages : [];
+      const images = [item.imageUrl, ...extras].filter((url) => typeof url === 'string' && url.trim());
+      const stageHeight = showThumbnails ? 'h-64 sm:h-72' : 'h-full';
+      if (images.length < 2) {
+        return `<div class="${stageHeight}">${renderItemImageMarkup(item, images[0])}</div>`;
+      }
+
+      return `
+        <div class="product-gallery min-w-0 ${showThumbnails ? '' : 'h-full'}">
+          <div class="relative ${stageHeight}">
+            <div class="product-gallery-track flex h-full overflow-x-auto snap-x snap-mandatory"
+                 onscroll="syncItemGallery(this)" aria-label="Снимки на артикула">
+              ${images.map((url) => `<div class="w-full shrink-0 snap-start">${renderItemImageMarkup(item, url)}</div>`).join('')}
+            </div>
+            <button type="button" aria-label="Предишна снимка" class="product-gallery-arrow left-2" onclick="moveItemGallery(event, -1)">‹</button>
+            <button type="button" aria-label="Следваща снимка" class="product-gallery-arrow right-2" onclick="moveItemGallery(event, 1)">›</button>
+          </div>
+          ${showThumbnails ? `
+            <div class="flex gap-2 overflow-x-auto bg-white p-2 border-t border-stone-200">
+              ${images.map((url, index) => `
+                <button type="button" aria-label="Снимка ${index + 1}" aria-current="${index === 0}"
+                        class="product-gallery-thumb w-14 h-14 shrink-0 rounded-lg border border-stone-200 bg-creamSoft p-1"
+                        onclick="moveItemGallery(event, 0, ${index})">
+                  <img src="${escapeHtml(url)}" alt="" class="w-full h-full object-contain" loading="lazy" />
+                </button>
+              `).join('')}
+            </div>` : ''}
+        </div>
+      `;
+    }
+
+    function moveItemGallery(event, direction, targetIndex) {
+      event.stopPropagation();
+      const track = event.currentTarget.closest('.product-gallery').querySelector('.product-gallery-track');
+      const current = Math.round(track.scrollLeft / track.clientWidth);
+      const count = track.children.length;
+      const index = targetIndex ?? ((current + direction + count) % count);
+      track.scrollLeft = index * track.clientWidth;
+      syncItemGallery(track);
+    }
+
+    function syncItemGallery(track) {
+      if (!track.clientWidth) return;
+      const index = Math.round(track.scrollLeft / track.clientWidth);
+      track.closest('.product-gallery').querySelectorAll('.product-gallery-thumb').forEach((button, position) => {
+        button.setAttribute('aria-current', String(index === position));
+      });
     }
 
     function renderItems() {
@@ -1759,10 +1844,10 @@
 
             <!-- Изображение (кликаемо за детайли дори при изчерпана наличност) -->
             <div onclick="openDetailsModal('${escapeHtml(idStr)}')" class="item-cover-wrap relative h-60 sm:h-64 cursor-pointer overflow-hidden border-b border-stone-100">
-              ${renderItemImageMarkup(item)}
+              ${renderItemGallery(item)}
 
               ${!inStock ? `
-                <div class="absolute inset-0 bg-stone-900/25 flex items-center justify-center p-4">
+                <div class="pointer-events-none absolute inset-0 bg-stone-900/25 flex items-center justify-center p-4">
                   <span class="px-4 py-1.5 rounded-full bg-white/95 text-warmDark text-xs font-bold uppercase tracking-wider shadow">
                     Очакваме наличност
                   </span>
@@ -1927,8 +2012,8 @@
       document.getElementById('details-modal-title').textContent = item.title;
       document.getElementById('details-modal-body').innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-6">
-          <div class="sm:col-span-5 rounded-2xl overflow-hidden border border-stone-200 h-56 sm:h-64 relative ${inStock ? '' : 'grayscale opacity-80'}">
-            ${renderItemImageMarkup(item)}
+          <div class="sm:col-span-5 min-w-0 self-start rounded-2xl overflow-hidden border border-stone-200 relative ${inStock ? '' : 'grayscale opacity-80'}">
+            ${renderItemGallery(item, true)}
           </div>
           <div class="sm:col-span-7 flex flex-col justify-between space-y-4">
             <div class="space-y-3">
