@@ -40,7 +40,17 @@
     };
   </script>
 
+  <link id="theme-google-fonts" rel="stylesheet" />
+  <style id="theme-font-faces"></style>
   <style>
+    #appearance-preview, #season-preview { color: var(--theme-text); font-family: var(--theme-body-font, Inter, sans-serif); }
+    #appearance-preview .appearance-heading, #season-preview .font-serif {
+      font-family: var(--theme-heading-font, "Playfair Display", Georgia, serif);
+    }
+    #season-preview { background: var(--theme-catalog, #fbf4e2); }
+    #season-preview > div { background: var(--theme-card, #fff); }
+    #anim-preview-canvas[hidden] { display: none; }
+    .toggle-checkbox:focus-visible + .toggle-track { outline: 2px solid #775836; outline-offset: 3px; }
     body {
       background-color: #FEFBF3;
       color: #2C251F;
@@ -182,7 +192,10 @@
             🖼️ Реклами
           </button>
           <button onclick="switchTab('animations')" data-tab="animations" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition">
-            ❄️ Анимации
+            Теми и анимации
+          </button>
+          <button onclick="switchTab('appearance')" data-tab="appearance" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition">
+            Дизайн и шрифтове
           </button>
           <button onclick="switchTab('branding')" data-tab="branding" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition">
             ✨ Лого
@@ -256,25 +269,68 @@
       <section id="panel-animations" class="admin-tab-panel hidden space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="font-serif text-2xl font-bold text-warmDark">Анимация на фона</h2>
-            <p class="text-sm text-warmMuted mt-0.5">Изберете готова празнична или сезонна анимация за каталога, или я изключете с един клик.</p>
+            <h2 class="font-serif text-2xl font-bold text-warmDark">Празнични и сезонни теми</h2>
+            <p class="text-sm text-warmMuted mt-0.5">Изберете анимация или статичен дизайн за каталога.</p>
           </div>
-          <button onclick="selectAnimation('none')" class="px-4 py-2.5 rounded-xl border border-stone-300 bg-white text-warmDark text-sm font-medium hover:bg-red-50 hover:text-giftRed hover:border-red-200 transition">
-            Премахни анимацията
+          <button id="season-none" type="button" aria-pressed="false" onclick="selectAnimation('none')" class="px-4 py-2.5 rounded-xl border border-stone-300 bg-white text-warmDark text-sm font-medium hover:bg-red-50 hover:text-giftRed hover:border-red-200 transition">
+            Без украса
           </button>
         </div>
 
         <!-- Предварителен преглед на живо -->
-        <div class="relative rounded-3xl border border-stone-200 bg-cream overflow-hidden h-44 flex items-center justify-center shadow-sm">
-          <canvas id="anim-preview-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+        <div id="season-preview" class="relative rounded-3xl border border-stone-200 overflow-hidden h-44 flex items-center justify-center shadow-sm">
+          <canvas id="anim-preview-canvas" aria-hidden="true" hidden class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
           <div class="relative z-10 text-center px-6 py-4 rounded-2xl bg-white/85 backdrop-blur-sm border border-stone-200/80 shadow-sm">
             <span class="block text-[11px] uppercase tracking-wider font-semibold text-warmMuted">Предварителен преглед на живо</span>
-            <span id="anim-preview-label" class="block font-serif text-xl font-bold text-warmDark mt-0.5">Зима / Коледа</span>
+            <span id="anim-preview-label" aria-live="polite" class="block font-serif text-xl font-bold mt-0.5">Зима / Коледа</span>
           </div>
         </div>
 
         <!-- Готови шаблони -->
-        <div id="animations-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        <div id="animations-grid" class="space-y-5"></div>
+      </section>
+
+      <section id="panel-appearance" class="admin-tab-panel hidden space-y-5">
+        <h2 class="font-serif text-2xl font-bold text-warmDark">Дизайн и шрифтове</h2>
+        <div class="grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] items-start">
+          <div class="rounded-3xl border border-stone-200 bg-white p-5 space-y-4">
+            <h3 class="font-serif text-lg font-bold">Цветове</h3>
+            <div id="appearance-presets" class="grid gap-2 sm:grid-cols-2"></div>
+            <div id="appearance-colors" class="grid gap-2 sm:grid-cols-2"></div>
+            <button type="button" onclick="applyColorPreset(0)" class="px-3 py-2 rounded-xl border border-stone-300 text-xs font-semibold hover:bg-creamSoft">Възстанови стандартните цветове</button>
+          </div>
+          <div class="space-y-4">
+            <div class="rounded-3xl border border-stone-200 bg-white p-5 space-y-4">
+              <h3 class="font-serif text-lg font-bold">Шрифтове</h3>
+              <div class="grid gap-3 sm:grid-cols-2">
+                <label class="text-xs font-semibold">Заглавия
+                  <select id="theme-heading-font" onchange="selectThemeFont('heading', this.value)" class="mt-1 w-full rounded-xl border border-stone-300 bg-white p-2 text-sm"></select>
+                </label>
+                <label class="text-xs font-semibold">Основен текст
+                  <select id="theme-body-font" onchange="selectThemeFont('body', this.value)" class="mt-1 w-full rounded-xl border border-stone-300 bg-white p-2 text-sm"></select>
+                </label>
+              </div>
+              <label class="block text-xs font-semibold">Качи собствен шрифт
+                <input type="file" accept=".woff2,.woff,.ttf,.otf" onchange="uploadThemeFont(this)"
+                  class="block mt-2 w-full text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-cream file:px-3 file:py-2 file:font-semibold" />
+              </label>
+              <ul id="appearance-custom-fonts"></ul>
+            </div>
+            <div id="appearance-preview" class="overflow-hidden rounded-3xl border border-stone-200" aria-label="Преглед на каталога">
+              <div class="px-5 py-3 text-lg font-bold appearance-heading" style="background:var(--theme-header);color:var(--theme-headerText)">Теофана Налбантова</div>
+              <div class="p-3" style="background:var(--theme-page)">
+                <div class="rounded-xl p-3" style="background:var(--theme-catalog)">
+                  <div class="rounded-lg px-4 py-3 space-y-2" style="background:var(--theme-card)">
+                    <div class="appearance-heading text-xl font-bold">Белези от думи</div>
+                    <p class="text-sm">Роман за втората възможност.</p>
+                    <span class="inline-block rounded-lg px-3 py-1.5 text-xs font-semibold" style="background:var(--theme-accent);color:var(--theme-button-text)">За книгата</span>
+                  </div>
+                </div>
+              </div>
+              <div class="px-5 py-2 text-xs" style="background:var(--theme-footer);color:var(--theme-footerText)">Контакти и социални мрежи</div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- =================================================================
@@ -589,7 +645,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-semibold text-warmDark mb-1.5">Цена</label>
-            <input id="item-price" type="text" placeholder="Напр. 9.70 € / 18.97 лв." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-kraft" />
+            <input id="item-price" type="text" oninput="calculateItemPromo()" placeholder="Напр. 9.70 € / 18.97 лв." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-kraft" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-warmDark mb-1.5">Жанр (бадж)</label>
@@ -602,6 +658,27 @@
           <div>
             <label class="block text-xs font-semibold text-warmDark mb-1.5">Брой страници / детайл (бадж)</label>
             <input id="item-pages" type="text" placeholder="Напр. 320 стр." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-kraft" />
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-stone-200 bg-creamSoft p-4 space-y-3">
+          <label class="flex items-center justify-between gap-3 cursor-pointer">
+            <span class="text-sm font-semibold">Промоция / Отстъпка</span>
+            <span>
+              <input id="item-has-discount" type="checkbox" role="switch" class="toggle-checkbox sr-only" onchange="toggleDiscountFields(true)" />
+              <span class="toggle-track w-11 h-6 bg-stone-300 rounded-full transition flex items-center px-0.5">
+                <span class="toggle-dot w-5 h-5 bg-white rounded-full shadow transition-transform"></span>
+              </span>
+            </span>
+          </label>
+          <div id="item-discount-fields" class="hidden grid gap-3 sm:grid-cols-[8rem_1fr]">
+            <label class="text-xs font-semibold">Отстъпка (%)
+              <input id="item-discount-percent" type="number" min="1" max="99" step="1" disabled oninput="calculateItemPromo()" class="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+            </label>
+            <label class="text-xs font-semibold">Промоционална цена
+              <input id="item-promo-price" type="text" disabled class="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+              <span class="mt-1 block font-normal text-warmMuted">Преизчислява се при промяна на цената или процента. Можете да я редактирате.</span>
+            </label>
           </div>
         </div>
 
@@ -650,8 +727,9 @@
         <!-- Полета за подаръка -->
         <div id="item-gift-fields" class="hidden grid grid-cols-1 sm:grid-cols-12 gap-4 p-4 rounded-2xl bg-red-50/60 border border-giftRed/20">
           <div class="sm:col-span-4">
-            <label class="block text-xs font-semibold text-giftRed mb-1.5">Текст на лентата</label>
-            <input id="item-gift-text" type="text" value="+ ПОДАРЪК" class="w-full px-3.5 py-2 rounded-xl border border-red-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-giftRed/40" />
+            <label for="item-gift-text" class="block text-xs font-semibold text-giftRed mb-1.5">Текст на лентата</label>
+            <input id="item-gift-text" type="text" maxlength="20" oninput="updateRibbonCounter()" aria-describedby="item-gift-counter" value="+ ПОДАРЪК" class="w-full px-3.5 py-2 rounded-xl border border-red-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-giftRed/40" />
+            <span id="item-gift-counter" class="mt-1 block text-right text-[11px] tabular-nums text-warmMuted">9 / 20</span>
           </div>
           <div class="sm:col-span-8">
             <label class="block text-xs font-semibold text-giftRed mb-1.5">Какъв е подаръкът (в детайлите)</label>
@@ -949,16 +1027,6 @@
       customFooterSections: []
     };
 
-    /* Готови шаблони за анимации */
-    const ANIMATION_TEMPLATES = [
-      { id: 'winter', icon: '❄️', title: 'Зима / Коледа', desc: 'Нежни падащи зимни снежинки върху каталога.' },
-      { id: 'halloween', icon: '🎃', title: 'Хелоуин', desc: 'Тематични мини тикви, паяжини и силуети на прилепи.' },
-      { id: 'easter', icon: '🥚', title: 'Великден', desc: 'Пастелни великденски яйчица в пролетни тонове.' },
-      { id: 'spring', icon: '🌸', title: 'Пролет', desc: 'Нежни розови пролетни цветчета.' },
-      { id: 'autumn', icon: '🍂', title: 'Есен', desc: 'Топли падащи есенни листа.' },
-      { id: 'none', icon: '🚫', title: 'Без анимация', desc: 'Чист кремав фон без падащи елементи.' }
-    ];
-
     /* =====================================================================
        3. СЪСТОЯНИЕ НА АДМИНА
        ===================================================================== */
@@ -967,7 +1035,7 @@
     let siteData = JSON.parse(JSON.stringify(DEFAULT_SITE_DATA));
     let inquiries = [];
     let hasUnsavedChanges = false;
-    let previewAnimFrame = null;
+    let stopSeasonPreview = () => {};
     let toastTimer = null;
 
     /* =====================================================================
@@ -1266,6 +1334,7 @@
       renderItemsTab();
       renderBannersTab();
       renderAnimationsTab();
+      renderAppearanceTab();
       renderBrandingTab();
       renderAuthorTab();
       renderDeliveryTab();
@@ -1322,6 +1391,10 @@
                 <button onclick="quickToggleItemProp('${escapeHtml(item.id)}', 'hasGift')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${item.hasGift ? 'bg-red-50 text-giftRed border-red-200 hover:bg-red-100' : 'bg-white text-warmMuted border-stone-200 hover:bg-creamSoft'}">
                   🎁 ${item.hasGift ? '+ Подарък (Вкл.)' : '+ Подарък'}
                 </button>
+                <button type="button" onclick="quickToggleDiscount('${escapeHtml(item.id)}')" aria-pressed="${Boolean(item.hasDiscount)}"
+                  class="px-3 py-1.5 rounded-xl text-xs font-semibold border ${item.hasDiscount ? 'bg-red-50 text-giftRed border-red-200' : 'bg-white text-warmMuted border-stone-200'}">
+                  ${item.hasDiscount ? `Промоция −${escapeHtml(item.discountPercent)}%` : 'Промоция'}
+                </button>
               </div>
 
               <!-- Управление: подредба, редакция, изтриване -->
@@ -1369,7 +1442,11 @@
       document.getElementById('item-gallery-url').value = '';
       renderGalleryEditor();
       document.getElementById('item-image-url').value = item ? (item.imageUrl || '') : '';
-      document.getElementById('item-price').value = item ? (item.price || '') : '';
+      document.getElementById('item-price').value = item?.price || '';
+      document.getElementById('item-has-discount').checked = item?.hasDiscount === true;
+      document.getElementById('item-discount-percent').value = item?.discountPercent ?? '';
+      document.getElementById('item-promo-price').value = item?.promoPrice || '';
+      toggleDiscountFields(true);
       document.getElementById('item-genre').value = item ? (item.genre || '') : '';
       document.getElementById('item-cover-type').value = item ? (item.coverType || '') : '';
       document.getElementById('item-pages').value = item ? (item.pages || '') : '';
@@ -1377,7 +1454,8 @@
       document.getElementById('item-full-desc').value = item ? (item.fullDescription || '') : '';
       document.getElementById('item-in-stock').checked = item ? (item.inStock !== false) : true;
       document.getElementById('item-has-gift').checked = item ? Boolean(item.hasGift) : false;
-      document.getElementById('item-gift-text').value = item ? (item.giftText || '+ ПОДАРЪК') : '+ ПОДАРЪК';
+      document.getElementById('item-gift-text').value = String(item?.giftText || '+ ПОДАРЪК').slice(0, 20);
+      updateRibbonCounter();
       document.getElementById('item-gift-note').value = item ? (item.giftNote || '') : '';
       document.getElementById('item-cover-color').value = item ? (item.coverColor || '#E7D4B5') : '#E7D4B5';
 
@@ -1468,6 +1546,14 @@
         showToast('Изчакайте качването на снимките.', '⏳');
         return;
       }
+      const hasDiscount = document.getElementById('item-has-discount').checked;
+      const discountPercent = document.getElementById('item-discount-percent').valueAsNumber;
+      const promoPrice = document.getElementById('item-promo-price').value.trim();
+      const validPercent = Number.isInteger(discountPercent) && discountPercent >= 1 && discountPercent <= 99;
+      if (hasDiscount && (!validPercent || !promoPrice)) {
+        showToast('Въведете процент от 1 до 99 и промоционална цена.', '❌');
+        return;
+      }
       const existingId = document.getElementById('item-id').value;
       const obj = {
         id: existingId || ('item-' + Date.now()),
@@ -1476,6 +1562,9 @@
         imageUrl: document.getElementById('item-image-url').value.trim(),
         galleryImages: [...itemGalleryImages],
         price: document.getElementById('item-price').value.trim(),
+        hasDiscount,
+        discountPercent: validPercent ? discountPercent : undefined,
+        promoPrice,
         genre: document.getElementById('item-genre').value.trim(),
         coverType: document.getElementById('item-cover-type').value.trim(),
         pages: document.getElementById('item-pages').value.trim(),
@@ -1483,7 +1572,7 @@
         fullDescription: document.getElementById('item-full-desc').value.trim(),
         inStock: document.getElementById('item-in-stock').checked,
         hasGift: document.getElementById('item-has-gift').checked,
-        giftText: document.getElementById('item-gift-text').value.trim() || '+ ПОДАРЪК',
+        giftText: document.getElementById('item-gift-text').value.trim().slice(0, 20) || '+ ПОДАРЪК',
         giftNote: document.getElementById('item-gift-note').value.trim(),
         coverColor: document.getElementById('item-cover-color').value || '#E7D4B5'
       };
@@ -1665,138 +1754,490 @@
        10. ТАБ 3: ПРАЗНИЧНИ И СЕЗОННИ АНИМАЦИИ + ПРЕГЛЕД НА ЖИВО
        ===================================================================== */
     function renderAnimationsTab() {
-      const current = siteData.animation || 'none';
-      const activeObj = ANIMATION_TEMPLATES.find((t) => t.id === current) || ANIMATION_TEMPLATES[5];
-      document.getElementById('anim-preview-label').textContent = `${activeObj.icon} ${activeObj.title}`;
-
-      document.getElementById('animations-grid').innerHTML = ANIMATION_TEMPLATES.map((tpl) => {
-        const isSelected = tpl.id === current;
-        return `
-          <button
-            type="button"
-            onclick="selectAnimation('${tpl.id}')"
-            class="text-left p-5 rounded-3xl border transition flex items-start gap-4 ${isSelected ? 'bg-warmDark text-white border-warmDark shadow-md' : 'bg-white text-warmDark border-stone-200 hover:bg-creamSoft'}"
-          >
-            <span class="text-3xl leading-none shrink-0">${tpl.icon}</span>
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-serif font-bold text-base">${tpl.title}</span>
-                ${isSelected ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/20">Активна</span>` : ''}
-              </div>
-              <p class="text-xs mt-1 leading-relaxed ${isSelected ? 'text-cream/90' : 'text-warmMuted'}">${tpl.desc}</p>
-            </div>
-          </button>
-        `;
-      }).join('');
+      const current = THEME_OPTIONS.has(siteData.animation) ? siteData.animation : 'none';
+      document.getElementById('anim-preview-label').textContent = THEME_OPTIONS.get(current)?.[1] || 'Без украса';
+      const reset = document.getElementById('season-none');
+      reset.setAttribute('aria-pressed', String(current === 'none'));
+      reset.classList.toggle('ring-2', current === 'none');
+      reset.classList.toggle('ring-kraft', current === 'none');
+      document.getElementById('animations-grid').innerHTML = SEASON_THEMES.map(([group, options]) => `
+        <section class="rounded-2xl border border-stone-200 bg-white p-4">
+          <h3 class="font-serif text-lg font-bold mb-2">${group}</h3>
+          <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            ${options.map(([id, title, , , isStatic]) => `
+              <button id="season-${id}" type="button" onclick="selectAnimation('${id}')" aria-pressed="${id === current}"
+                class="flex flex-col items-start gap-1 rounded-xl border px-3 py-2 text-left text-sm font-semibold ${id === current ? 'bg-warmDark text-white border-warmDark' : 'bg-creamSoft border-stone-200 hover:border-kraft'}">
+                <span>${title}</span>
+                <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold ${id === current ? 'bg-white/20' : 'bg-white border border-stone-200 text-warmMuted'}">${isStatic ? 'Статичен дизайн' : 'Анимация'}</span>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+      `).join('');
     }
 
     function selectAnimation(mode) {
-      siteData.animation = mode;
-      markUnsaved();
+      if (siteData.animation !== mode) {
+        siteData.animation = mode;
+        markUnsaved();
+      }
       renderAnimationsTab();
       startPreviewAnimation(mode);
+      document.getElementById('season-' + mode)?.focus({ preventScroll: true });
     }
 
     function stopPreviewAnimation() {
-      if (previewAnimFrame) {
-        cancelAnimationFrame(previewAnimFrame);
-        previewAnimFrame = null;
-      }
+      stopSeasonPreview();
+      stopSeasonPreview = () => {};
     }
 
     function startPreviewAnimation(mode) {
       stopPreviewAnimation();
-      const canvas = document.getElementById('anim-preview-canvas');
-      if (!canvas) return;
+      stopSeasonPreview = renderSeason(document.getElementById('anim-preview-canvas'), mode);
+    }
+
+    const SEASON_THEMES = [
+      ['Коледа и зима', [
+        ['winter', 'Нежен снеговалеж', '❄︎ ❅ ❆', '#7497ad'],
+        ['winter-gifts', 'Подаръци и елхови играчки', '🎁 🔴 🔔', '#98624c'],
+        ['winter-gold', 'Златни зимни искри', '✦ ✧ ⋆', '#aa7b24'],
+        ['winter-corners', 'Коледни клонки', '🌲 🎅 🎁', '#436758', true]
+      ]],
+      ['Нова година', [
+        ['new-year', 'Златни и сребърни конфети', '✦ ▪ ✧ ▫', '#a67c29'],
+        ['new-year-frame', 'Златни фойерверки', '✺ ✷ ✦', '#a67c29', true]
+      ]],
+      ['Свети Валентин · 14 февруари', [
+        ['valentine', 'Сърца и розови листенца', '♥ 🌹 ❧', '#b24c65'],
+        ['valentine-corners', 'Сърца и панделки', '♥ 🎀 ♥', '#ad516b', true]
+      ]],
+      ['Баба Марта · 1 март', [
+        ['marta', 'Мартенички и пискюли', '🧶 🎀 ♢', '#bb3541'],
+        ['marta-corners', 'Усукани мартеници', '♢ 🎀 ♢', '#bb3541', true]
+      ]],
+      ['Освобождението · 3 март', [
+        ['liberation', 'Бели, зелени и червени листенца', '❧ ❧ ❧', '#ffffff #298363 #bb4145'],
+        ['liberation-corners', 'Трицветни венци', '❧ ❧ ❧', '#ffffff #298363 #bb4145', true]
+      ]],
+      ['Ден на жената · 8 март', [
+        ['womens-day', 'Лалета и пролетен цвят', '🌷 ❀ 🌼', '#ac5b76'],
+        ['womens-day-corners', 'Пролетни букети', '🌷 💐 🌸', '#9a5675', true]
+      ]],
+      ['Пролет', [
+        ['spring', 'Вишневи листенца', '❀ 🌸 ❋', '#c47996'],
+        ['spring-butterflies', 'Пеперуди и листенца', '🦋 ❀ ❧', '#82936a'],
+        ['spring-corners', 'Ботанически орнаменти', '❧ 🌿 ❀', '#63856b', true]
+      ]],
+      ['Великден', [
+        ['easter', 'Пастелни писани яйца', '🥚', '#b287b3'],
+        ['easter-bunnies', 'Зайчета и пролетни цветя', '🐇 🌼 ❀', '#9d8850'],
+        ['easter-corners', 'Зайчета, яйца и върбови клонки', '🐇 🥚 🌿', '#788e60', true]
+      ]],
+      ['Лято', [
+        ['summer', 'Слънчев прашец и маргаритки', '✦ 🌼 ⋆', '#bb8b32'],
+        ['summer-coast', 'Миди и слънца', '🐚 ☀︎ ✧', '#af8251'],
+        ['summer-frame', 'Слънчева ботаническа рамка', '☀︎ 🌿 🌼', '#ad8633', true]
+      ]],
+      ['Есен', [
+        ['autumn', 'Есенни листа', '🍁 🍂 ❧', '#a96039'],
+        ['autumn-corners', 'Листа и жълъди', '🍂 🌰 🍁', '#995e3f', true]
+      ]],
+      ['Хелоуин', [
+        ['halloween', 'Тикви, паяжини и прилепи', '🎃 🕸️ 🦇', '#9f5d46'],
+        ['halloween-ghosts', 'Призрачета и звезди', '👻 ✦ ⋆', '#78618f'],
+        ['halloween-corners', 'Тикви и паяжини', '🕸️ 🎃 🦇', '#8e5344', true]
+      ]],
+      ['Литературни', [
+        ['literary', 'Книги, пера и звезди', '📖 🪶 ✦', '#8c7059'],
+        ['literary-corners', 'Винтидж книжен орнамент', '❦ 📖 ❧', '#907555', true]
+      ]]
+    ];
+
+    const THEME_OPTIONS = new Map(SEASON_THEMES.flatMap(([, options]) => options).map(option => [option[0], option]));
+
+    function renderSeason(canvas, mode) {
+      const host = canvas.parentElement;
+      const option = THEME_OPTIONS.get(mode);
+      canvas.hidden = !option;
+      if (!option) return () => {};
+
+      const [, , symbols, palette, isStatic] = option;
+      const glyphs = symbols.split(' ');
+      const colors = palette.split(' ');
       const ctx = canvas.getContext('2d');
-      canvas.width = canvas.parentElement.clientWidth || 700;
-      canvas.height = canvas.parentElement.clientHeight || 176;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      if (!mode || mode === 'none') return;
-
-      const particles = Array.from({ length: 20 }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        size: 6 + Math.random() * 6,
-        speedY: 0.5 + Math.random() * 0.8,
-        angle: Math.random() * Math.PI * 2,
-        spin: (Math.random() - 0.5) * 0.025,
-        opacity: 0.35 + Math.random() * 0.35,
-        variant: Math.floor(Math.random() * 3)
+      const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      let width, height, frame;
+      const particles = Array.from({ length: 32 }, () => ({
+        x: Math.random(), y: Math.random(), size: 9 + Math.random() * 11,
+        speed: 12 + Math.random() * 20, phase: Math.random() * Math.PI * 2
       }));
 
-      function drawLoop() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        for (const p of particles) {
-          p.y += p.speedY;
-          p.angle += p.spin;
-          if (p.y > canvas.height + 20) {
-            p.y = -20;
-            p.x = Math.random() * canvas.width;
-          }
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.angle);
-          ctx.globalAlpha = p.opacity;
-
-          if (mode === 'winter') {
-            ctx.strokeStyle = '#8C7B6B';
-            ctx.lineWidth = 1.2;
-            for (let k = 0; k < 3; k++) {
-              ctx.rotate(Math.PI / 3);
-              ctx.beginPath();
-              ctx.moveTo(-p.size, 0);
-              ctx.lineTo(p.size, 0);
-              ctx.stroke();
-            }
-          } else if (mode === 'halloween') {
-            if (p.variant === 0) {
-              ctx.fillStyle = '#D97706';
-              ctx.beginPath();
-              ctx.ellipse(0, 0, p.size * 0.9, p.size * 0.72, 0, 0, Math.PI * 2);
-              ctx.fill();
-            } else if (p.variant === 1) {
-              ctx.strokeStyle = '#6B5E53';
-              ctx.lineWidth = 1;
-              for (let r = 0; r < 4; r++) {
-                ctx.rotate(Math.PI / 4);
-                ctx.beginPath();
-                ctx.moveTo(-p.size, 0);
-                ctx.lineTo(p.size, 0);
-                ctx.stroke();
-              }
-            } else {
-              ctx.fillStyle = '#3F352E';
-              ctx.beginPath();
-              ctx.moveTo(0, 0);
-              ctx.quadraticCurveTo(-p.size * 0.6, -p.size * 0.7, -p.size * 1.1, 0);
-              ctx.quadraticCurveTo(0, p.size * 0.4, p.size * 1.1, 0);
-              ctx.quadraticCurveTo(p.size * 0.6, -p.size * 0.7, 0, 0);
-              ctx.fill();
-            }
-          } else if (mode === 'easter') {
-            ctx.fillStyle = ['#F4A7B9', '#A7D7C5', '#F6D58E'][p.variant];
-            ctx.beginPath();
-            ctx.ellipse(0, 0, p.size * 0.68, p.size * 0.92, 0, 0, Math.PI * 2);
-            ctx.fill();
-          } else if (mode === 'spring') {
-            ctx.fillStyle = '#F4A7B9';
-            ctx.beginPath();
-            ctx.ellipse(0, 0, p.size * 0.9, p.size * 0.48, 0, 0, Math.PI * 2);
-            ctx.fill();
-          } else if (mode === 'autumn') {
-            ctx.fillStyle = ['#C96A3B', '#D49B38', '#A85432'][p.variant];
-            ctx.beginPath();
-            ctx.ellipse(0, 0, p.size, p.size * 0.52, 0, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.restore();
+      function drawSymbol(index, x, y, size, angle = 0) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.fillStyle = colors[index % colors.length];
+        if (mode === 'easter' || (mode === 'easter-corners' && index % glyphs.length === 1)) {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, size * .33, size * .46, 0, 0, Math.PI * 2);
+          ctx.fillStyle = ['#da94ab', '#9cbebb', '#e1bb79'][index % 3];
+          ctx.fill();
+          ctx.clip();
+          ctx.fillStyle = '#fff9ec';
+          ctx.fillRect(-size, -size * .08, size * 2, size * .1);
+          ctx.fillRect(-size, size * .11, size * 2, size * .06);
+        } else {
+          ctx.font = `${size}px Georgia, serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(glyphs[index % glyphs.length], 0, 0);
         }
-        previewAnimFrame = requestAnimationFrame(drawLoop);
+        ctx.restore();
       }
 
-      previewAnimFrame = requestAnimationFrame(drawLoop);
+      function drawOrnaments() {
+        const size = Math.min(width * .23, height * .48, 94);
+        ctx.globalAlpha = .72;
+        for (const [x, y, sx, sy] of [[0, 0, 1, 1], [width, 0, -1, 1], [0, height, 1, -1], [width, height, -1, -1]]) {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.scale(sx, sy);
+          ctx.lineWidth = 1.4;
+          colors.forEach((color, index) => {
+            ctx.strokeStyle = color;
+            const offset = 9 + index * 4;
+            ctx.beginPath();
+            ctx.moveTo(size * 1.28, offset);
+            ctx.bezierCurveTo(size * .55, offset, offset, size * .24, offset, size);
+            ctx.stroke();
+          });
+          if (mode === 'marta-corners') {
+            for (const [strand, color] of ['#bd3442', '#fffaf1'].entries()) {
+              ctx.strokeStyle = color;
+              ctx.lineWidth = 2.6;
+              ctx.beginPath();
+              for (let i = 0; i <= size; i += 2) {
+                const y = 15 + i * .42 + Math.sin(i * .3 + strand * Math.PI) * 4;
+                if (i === 0) ctx.moveTo(i, y);
+                else ctx.lineTo(i, y);
+              }
+              ctx.stroke();
+            }
+          }
+          ctx.scale(sx, sy);
+          drawSymbol(0, sx * size * .59, sy * size * .22, size * .32, sx * .18);
+          drawSymbol(1, sx * size * .37, sy * size * .46, size * .39);
+          drawSymbol(2, sx * size * .2, sy * size * .76, size * .27, -sx * .24);
+          ctx.restore();
+        }
+      }
+
+      let previous = 0;
+      function draw(time) {
+        const elapsed = previous ? Math.min((time - previous) / 1000, .05) : 0;
+        previous = time;
+        ctx.clearRect(0, 0, width, height);
+        if (isStatic) {
+          drawOrnaments();
+          return;
+        }
+        const rising = /^(new-year|valentine|womens-day|summer|literary|halloween-ghosts)/.test(mode);
+        const count = Math.round(Math.min(32, Math.max(13, width * height / 15000)));
+        particles.slice(0, count).forEach((particle, index) => {
+          if (!motion.matches) particle.y = (particle.y + (rising ? -1 : 1) * elapsed * particle.speed / height + 1) % 1;
+          const y = particle.y * (height + 44) - 22;
+          const phase = particle.phase + (motion.matches ? 0 : time / 1800);
+          ctx.globalAlpha = colors.length > 1 && index % colors.length === 0 ? .82 : .48;
+          drawSymbol(index, particle.x * width + Math.sin(phase) * 15, y, particle.size, Math.sin(phase) * .45);
+        });
+        if (!motion.matches) frame = requestAnimationFrame(draw);
+      }
+
+      function redraw() {
+        cancelAnimationFrame(frame);
+        previous = 0;
+        width = Math.max(host.clientWidth, 1);
+        height = Math.max(host.clientHeight, 1);
+        const scale = Math.min(devicePixelRatio || 1, 2, 4096 / Math.max(width, height));
+        canvas.width = Math.ceil(width * scale);
+        canvas.height = Math.ceil(height * scale);
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        draw(performance.now());
+      }
+
+      const observer = new ResizeObserver(redraw);
+      observer.observe(host);
+      motion.addEventListener('change', redraw);
+      redraw();
+      return () => {
+        cancelAnimationFrame(frame);
+        observer.disconnect();
+        motion.removeEventListener('change', redraw);
+        canvas.hidden = true;
+      };
+    }
+
+    const THEME_COLORS = {
+      header: ['Фон на горната лента', '#ffffff'],
+      headerText: ['Текст на горната лента', '#2c251f'],
+      page: ['Фон на страницата', '#ffffff'],
+      catalog: ['Фон на каталога', '#fbf4e2'],
+      card: ['Фон на продуктовите карти', '#ffffff'],
+      footer: ['Фон на футъра', '#c9b18f'],
+      footerText: ['Текст на футъра', '#2c251f'],
+      accent: ['Бутони и акценти', '#2c251f'],
+      text: ['Основен текст', '#2c251f']
+    };
+    const GOOGLE_FONTS = [
+      'Playfair Display', 'Inter', 'Cormorant Garamond', 'Lora', 'Merriweather',
+      'Montserrat', 'Open Sans', 'PT Serif', 'PT Sans', 'Caveat',
+      'Marck Script', 'Nunito', 'Raleway', 'Comfortaa'
+    ];
+    const FONT_FORMATS = { woff2: 'woff2', woff: 'woff', ttf: 'truetype', otf: 'opentype' };
+
+    function customFontsFor(theme) {
+      if (!Array.isArray(theme?.customFonts)) return [];
+      return theme.customFonts.filter(font => {
+        if (!font || typeof font.name !== 'string' || !font.name.trim() ||
+            !Object.hasOwn(FONT_FORMATS, font.format) || typeof font.url !== 'string') return false;
+        return /^https:\/\/[^\s]+$/i.test(font.url) ||
+          /^data:[\w+./-]*;base64,[A-Za-z0-9+/]+=*$/i.test(font.url);
+      });
+    }
+
+    function themeColor(theme, key) {
+      const color = theme?.colors?.[key];
+      return /^#[\da-f]{6}$/i.test(color || '') ? color : THEME_COLORS[key][1];
+    }
+
+    function applyAppearance(theme, target) {
+      for (const key of Object.keys(THEME_COLORS)) {
+        target.style.setProperty('--theme-' + key, themeColor(theme, key));
+      }
+      const accent = themeColor(theme, 'accent');
+      const [r, g, b] = accent.slice(1).match(/../g).map(value => {
+        const v = parseInt(value, 16) / 255;
+        return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+      });
+      target.style.setProperty('--theme-button-text', .2126 * r + .7152 * g + .0722 * b > .179 ? '#171717' : '#ffffff');
+
+      const fonts = customFontsFor(theme);
+      const requested = new Set();
+      const rules = new Map();
+      for (const [role, fallback] of [['heading', 'Playfair Display'], ['body', 'Inter']]) {
+        const selection = theme?.[role + 'Font'] || fallback;
+        const customIndex = fonts.findIndex(font => font.name === selection);
+        let family = fallback;
+        if (customIndex >= 0) {
+          const font = fonts[customIndex];
+          family = 'Catalog uploaded ' + customIndex;
+          rules.set(family, `@font-face{font-family:"${family}";src:url(${JSON.stringify(font.url)}) format("${FONT_FORMATS[font.format]}");font-weight:100 900;font-display:swap}`);
+        } else if (GOOGLE_FONTS.includes(selection)) {
+          family = selection;
+          if (family !== fallback) requested.add(family);
+        }
+        const stack = role === 'heading' ? '"Playfair Display", Georgia, serif' : 'Inter, sans-serif';
+        target.style.setProperty('--theme-' + role + '-font', `"${family}", ${stack}`);
+      }
+      const css = [...rules.values()].join('\n');
+      const fontStyle = document.getElementById('theme-font-faces');
+      if (fontStyle.textContent !== css) fontStyle.textContent = css;
+      const link = document.getElementById('theme-google-fonts');
+      const href = requested.size ? 'https://fonts.googleapis.com/css2?' +
+        [...requested].sort().map(font => 'family=' + encodeURIComponent(font) +
+          (font === 'Marck Script' ? '' : ':wght@400;700')).join('&') + '&display=swap' : '';
+      if (href && link.getAttribute('href') !== href) link.href = href;
+      if (!href) link.removeAttribute('href');
+    }
+
+    const COLOR_PRESETS = [
+      ['Класически крем и крафт', []],
+      ['Пудрено розово и слонова кост', ['#fff7f5', '#4b2938', '#fffcf9', '#f8e8e9', '#fff9f5', '#76475c', '#fff8f1', '#8b4260', '#472b36']],
+      ['Горско зелено и пергамент', ['#edf1e8', '#233d32', '#fcfaf1', '#eef0df', '#fffdf5', '#304d3f', '#f9f5df', '#365b48', '#273a2f']],
+      ['Вечерно мастило', ['#26364d', '#f5f1e6', '#f8f8fb', '#e1e6f0', '#f9faff', '#28374c', '#f1eee5', '#344d71', '#25344b']],
+      ['Лавандулова поезия', ['#f4edf9', '#422c56', '#fcf9ff', '#eee6f7', '#fffcff', '#67527a', '#fdf8ff', '#6d508a', '#41304f']],
+      ['Модерен минимализъм', ['#ffffff', '#262626', '#ffffff', '#f1f1ee', '#ffffff', '#e6e6e2', '#262626', '#303434', '#262626']]
+    ];
+    const FONT_MIME_TYPES = { woff2: 'font/woff2', woff: 'font/woff', ttf: 'font/ttf', otf: 'font/otf' };
+
+    function editableTheme() {
+      siteData.theme ??= {};
+      return siteData.theme;
+    }
+
+    function renderAppearanceTab() {
+      const theme = siteData.theme;
+      const fields = document.getElementById('appearance-colors');
+      if (!fields.children.length) {
+        fields.innerHTML = Object.entries(THEME_COLORS).map(([key, [label]]) => `
+          <label class="flex items-center justify-between gap-2 rounded-xl border border-stone-200 p-2.5 text-xs font-medium">
+            <span>${label}</span>
+            <input type="color" id="theme-color-${key}" oninput="setThemeColor('${key}', this.value)" class="h-8 w-10 shrink-0 cursor-pointer" />
+          </label>
+        `).join('');
+        document.getElementById('appearance-presets').innerHTML = COLOR_PRESETS.map(([label, colors], index) => `
+          <button type="button" onclick="applyColorPreset(${index})" class="flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2 text-left text-xs font-semibold hover:bg-creamSoft">
+            <span class="flex shrink-0" aria-hidden="true">${[3, 5, 7].map(key => `
+              <span class="h-3 w-3 rounded-full border border-black/10" style="background:${colors[key] || Object.values(THEME_COLORS)[key][1]}"></span>
+            `).join('')}</span>
+            ${label}
+          </button>
+        `).join('');
+      }
+      for (const key of Object.keys(THEME_COLORS)) {
+        document.getElementById('theme-color-' + key).value = themeColor(theme, key);
+      }
+      const fonts = customFontsFor(theme);
+      for (const [role, fallback] of [['heading', 'Playfair Display'], ['body', 'Inter']]) {
+        const select = document.getElementById('theme-' + role + '-font');
+        select.innerHTML = GOOGLE_FONTS.map(font => `<option>${font}</option>`).join('') +
+          (fonts.length ? `<optgroup label="Качени шрифтове">${fonts.map(font =>
+            `<option value="${escapeHtml(font.name)}">${escapeHtml(font.name)}</option>`).join('')}</optgroup>` : '');
+        select.value = theme?.[role + 'Font'] || fallback;
+        if (!select.value) select.value = fallback;
+      }
+      document.getElementById('appearance-custom-fonts').innerHTML = fonts.map((font, index) => {
+        const inUse = [theme.headingFont, theme.bodyFont].includes(font.name);
+        return `<li class="flex items-center justify-between gap-3 border-b border-stone-200 py-2 text-xs">
+          <span class="min-w-0 break-words">${escapeHtml(font.name)} <span class="text-warmMuted">· ${font.format.toUpperCase()}</span></span>
+          ${inUse ? '<span class="shrink-0 text-warmMuted">В употреба</span>' :
+            `<button type="button" onclick="removeThemeFont(${index})" class="text-giftRed font-semibold">Премахни</button>`}
+        </li>`;
+      }).join('');
+      updateAppearancePreview();
+    }
+
+    function updateAppearancePreview() {
+      applyAppearance(siteData.theme, document.getElementById('appearance-preview'));
+      applyAppearance(siteData.theme, document.getElementById('season-preview'));
+      // Font rules are shared by both previews.
+    }
+
+    function setThemeColor(key, value) {
+      const theme = editableTheme();
+      theme.colors = { ...theme.colors, [key]: value };
+      markUnsaved();
+      updateAppearancePreview();
+    }
+
+    function applyColorPreset(index) {
+      const [, colors] = COLOR_PRESETS[index];
+      const theme = editableTheme();
+      theme.colors = { ...theme.colors, ...Object.fromEntries(
+        Object.entries(THEME_COLORS).map(([key, [, fallback]], i) => [key, colors[i] || fallback])
+      ) };
+      markUnsaved();
+      renderAppearanceTab();
+    }
+
+    function selectThemeFont(role, value) {
+      editableTheme()[role + 'Font'] = value;
+      markUnsaved();
+      renderAppearanceTab();
+    }
+
+    async function uploadThemeFont(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const format = file.name.split('.').pop().toLowerCase();
+      const baseName = file.name.replace(/\.[^.]+$/, '').trim().slice(0, 80) || 'Шрифт';
+      if (!Object.hasOwn(FONT_FORMATS, format) || file.size > 5 * 1024 * 1024) {
+        showToast('Изберете WOFF2, WOFF, TTF или OTF файл до 5 MB.', '❌');
+        input.value = '';
+        return;
+      }
+      input.disabled = true;
+      try {
+        await new FontFace('Catalog upload validation', await file.arrayBuffer()).load();
+        const blob = new Blob([file], { type: FONT_MIME_TYPES[format] });
+        let url;
+        if (isRemoteMode && supabaseClient) {
+          const bucket = supabaseClient.storage.from('media');
+          const path = `fonts/${crypto.randomUUID()}.${format}`;
+          const { error } = await bucket.upload(path, blob, { contentType: blob.type, upsert: false });
+          if (error) throw error;
+          url = bucket.getPublicUrl(path).data.publicUrl;
+        } else {
+          url = await blobToDataUrl(blob);
+        }
+        const theme = editableTheme();
+        const names = new Set([...GOOGLE_FONTS, ...customFontsFor(theme).map(font => font.name)]);
+        let name = baseName;
+        for (let suffix = 2; names.has(name); suffix++) name = `${baseName} (${suffix})`;
+        theme.customFonts = [...(Array.isArray(theme.customFonts) ? theme.customFonts : []), { name, url, format }];
+        markUnsaved();
+        renderAppearanceTab();
+        showToast('Шрифтът е добавен.', '✅');
+      } catch {
+        showToast('Шрифтът не можа да се зареди или качи.', '❌');
+      } finally {
+        input.disabled = false;
+        input.value = '';
+      }
+    }
+
+    function removeThemeFont(index) {
+      const theme = editableTheme();
+      const font = customFontsFor(theme)[index];
+      if (!font || [theme.headingFont, theme.bodyFont].includes(font.name)) return;
+      // Keep the stored asset available to the published version until the draft is published.
+      theme.customFonts = theme.customFonts.filter(entry => entry !== font);
+      markUnsaved();
+      renderAppearanceTab();
+    }
+
+    function updateRibbonCounter() {
+      document.getElementById('item-gift-counter').textContent =
+        document.getElementById('item-gift-text').value.length + ' / 20';
+    }
+
+    function discountedPrice(price, percent) {
+      const number = /\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?/g;
+      if (!Number.isInteger(percent) || percent < 1 || percent > 99 || !/\d/.test(price)) return '';
+      return price.replace(number, amount => {
+        const group = amount.match(/[ \u00a0\u202f]/)?.[0];
+        const separator = amount.includes(',') ? ',' : '.';
+        const value = Number(amount.replace(/[ \u00a0\u202f]/g, '').replace(',', '.'));
+        if (!Number.isFinite(value)) return amount;
+        const cents = Math.round(value * 100);
+        const [whole, decimal] = (Math.round(cents * (100 - percent) / 100) / 100).toFixed(2).split('.');
+        return (group ? whole.replace(/\B(?=(\d{3})+(?!\d))/g, group) : whole) + separator + decimal;
+      });
+    }
+
+    function calculateItemPromo() {
+      if (!document.getElementById('item-has-discount').checked) return;
+      document.getElementById('item-promo-price').value = discountedPrice(
+        document.getElementById('item-price').value,
+        document.getElementById('item-discount-percent').valueAsNumber
+      );
+    }
+
+    function toggleDiscountFields(calculate = false) {
+      const enabled = document.getElementById('item-has-discount').checked;
+      document.getElementById('item-discount-fields').classList.toggle('hidden', !enabled);
+      for (const id of ['item-discount-percent', 'item-promo-price']) {
+        const input = document.getElementById(id);
+        input.disabled = !enabled;
+        input.required = enabled;
+      }
+      if (calculate && !document.getElementById('item-promo-price').value.trim()) calculateItemPromo();
+    }
+
+    function quickToggleDiscount(id) {
+      const item = siteData.items.find(entry => String(entry.id) === String(id));
+      if (!item) return;
+      const percent = Number(item.discountPercent);
+      if (!item.hasDiscount && (!Number.isInteger(percent) || percent < 1 || percent > 99 || !String(item.promoPrice || '').trim())) {
+        openItemModal(id);
+        document.getElementById('item-has-discount').checked = true;
+        toggleDiscountFields(true);
+        document.getElementById('item-discount-percent').focus();
+        return;
+      }
+      item.hasDiscount = !item.hasDiscount;
+      markUnsaved();
+      renderItemsTab();
     }
 
     /* =====================================================================
