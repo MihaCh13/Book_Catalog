@@ -367,17 +367,17 @@
         <div class="content-container">
           <div
             id="hero-carousel"
-            class="relative rounded-3xl border border-stone-200 bg-gradient-to-br from-creamSoft via-white to-cream overflow-hidden shadow-sm"
+            class="relative rounded-3xl bg-creamSoft overflow-hidden shadow-sm"
           >
             <!-- Лента със слайдовете -->
-            <div id="carousel-track" class="flex items-start transition-transform duration-500 ease-out"></div>
+            <div id="carousel-track" class="flex items-stretch transition-transform duration-500 ease-out"></div>
 
             <!-- Стрелка Наляво (<) -->
             <button
               id="carousel-prev-btn"
               onclick="prevSlide()"
               aria-label="Предишен банер"
-              class="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white border border-stone-200 shadow flex items-center justify-center text-warmDark transition active:scale-95 z-10"
+              class="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-warmDark/80 hover:bg-warmDark border border-white/80 shadow-lg ring-1 ring-black/10 flex items-center justify-center text-white transition active:scale-95 z-10"
             >
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
@@ -389,7 +389,7 @@
               id="carousel-next-btn"
               onclick="nextSlide()"
               aria-label="Следващ банер"
-              class="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 hover:bg-white border border-stone-200 shadow flex items-center justify-center text-warmDark transition active:scale-95 z-10"
+              class="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-warmDark/80 hover:bg-warmDark border border-white/80 shadow-lg ring-1 ring-black/10 flex items-center justify-center text-white transition active:scale-95 z-10"
             >
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
@@ -397,7 +397,7 @@
             </button>
 
             <!-- Индикаторни точки -->
-            <div id="carousel-dots" class="flex items-center justify-center gap-2.5 pb-4 pt-1"></div>
+            <div id="carousel-dots" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center justify-center gap-2.5"></div>
           </div>
         </div>
       </section>
@@ -1337,9 +1337,11 @@
       track.innerHTML = banners.map((slide, idx) => {
         const hasBg = Boolean((slide.imageUrl || '').trim());
         const isClickable = slide.linkType && slide.linkType !== 'none';
-        const bgStyle = hasBg
-          style="background-image: url('${escapeHtml(slide.imageUrl)}'); background-size: cover; background-position: center;"
-          : '';
+        const badge = String(slide.badge || '').trim();
+        const title = String(slide.title || '').trim();
+        const subtitle = String(slide.subtitle || '').trim();
+        const ctaText = String(slide.ctaText || '').trim();
+        const hasText = Boolean(badge || title || subtitle || ctaText);
         const textClass = hasBg ? 'text-white' : 'text-warmDark';
         const subClass = hasBg ? 'text-white/90' : 'text-warmMuted';
         const badgeClass = hasBg ? 'text-white' : 'bg-cream text-warmMuted border border-kraft/40';
@@ -1349,29 +1351,33 @@
 
         return `
           <div
-            ${bgStyle}
             ${isClickable ? `onclick="handleBannerClick(${idx})"` : ''}
-            class="w-full shrink-0 px-12 sm:px-16 text-center flex flex-col items-center justify-center ${hasBg ? 'min-h-0 overflow-auto' : 'py-9 sm:py-14 min-h-[210px] sm:min-h-[255px]'} ${isClickable ? 'cursor-pointer' : ''}"
+            class="relative w-full h-[220px] sm:h-[300px] md:h-[350px] shrink-0 overflow-hidden flex items-center justify-center ${isClickable ? 'cursor-pointer' : ''}"
           >
-            ${slide.badge ? `
-              <span class="inline-block px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider mb-3 ${badgeClass}">
-                ${escapeHtml(slide.badge)}
-              </span>
-            ` : ''}
-            ${slide.title ? `
-              <h2 class="font-serif text-2xl sm:text-3xl md:text-4xl font-bold max-w-2xl ${textClass}">
-                ${escapeHtml(slide.title)}
-              </h2>
-            ` : ''}
-            ${slide.subtitle ? `
-              <p class="text-sm sm:text-base max-w-xl mt-2.5 ${subClass}">
-                ${escapeHtml(slide.subtitle)}
-              </p>
-            ` : ''}
-            ${isClickable && slide.ctaText ? `
-              <span class="mt-5 inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl text-sm font-medium transition shadow-sm ${btnClass}">
-                ${escapeHtml(slide.ctaText)}
-              </span>
+            ${hasBg ? `<img src="${escapeHtml(slide.imageUrl.trim())}" alt="" class="absolute inset-0 w-full h-full object-cover object-center" />` : ''}
+            ${hasText ? `
+              <div class="relative z-[1] w-full px-12 sm:px-16 py-6 text-center flex flex-col items-center justify-center">
+                ${badge ? `
+                  <span class="inline-block px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider mb-3 ${badgeClass}">
+                    ${escapeHtml(badge)}
+                  </span>
+                ` : ''}
+                ${title ? `
+                  <h2 class="font-serif text-2xl sm:text-3xl md:text-4xl font-bold max-w-2xl ${textClass}">
+                    ${escapeHtml(title)}
+                  </h2>
+                ` : ''}
+                ${subtitle ? `
+                  <p class="text-sm sm:text-base max-w-xl mt-2.5 ${subClass}">
+                    ${escapeHtml(subtitle)}
+                  </p>
+                ` : ''}
+                ${isClickable && ctaText ? `
+                  <span class="mt-5 inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl text-sm font-medium transition shadow-sm ${btnClass}">
+                    ${escapeHtml(ctaText)}
+                  </span>
+                ` : ''}
+              </div>
             ` : ''}
           </div>
         `;
@@ -1381,7 +1387,7 @@
         <button
           onclick="goToSlide(${idx})"
           aria-label="Банер ${idx + 1}"
-          class="carousel-dot h-2.5 rounded-full transition-all ${idx === 0 ? 'bg-warmDark w-6' : 'bg-stone-300 w-2.5 hover:bg-stone-400'}"
+          class="carousel-dot h-2.5 rounded-full transition-all shadow-sm border border-black/20 ${idx === 0 ? 'bg-white w-6 drop-shadow' : 'bg-white/60 w-2.5 hover:bg-white/90'}"
         ></button>
       `).join('');
     }
@@ -1411,10 +1417,11 @@
       currentSlide = (index + len) % len;
       document.getElementById('carousel-track').style.transform = `translateX(-${currentSlide * 100}%)`;
       document.querySelectorAll('.carousel-dot').forEach((dot, idx) => {
-        dot.classList.toggle('bg-warmDark', idx === currentSlide);
+        dot.classList.toggle('bg-white', idx === currentSlide);
+        dot.classList.toggle('bg-white/60', idx !== currentSlide);
         dot.classList.toggle('w-6', idx === currentSlide);
-        dot.classList.toggle('bg-stone-300', idx !== currentSlide);
         dot.classList.toggle('w-2.5', idx !== currentSlide);
+        dot.classList.toggle('drop-shadow', idx === currentSlide);
       });
     }
 
