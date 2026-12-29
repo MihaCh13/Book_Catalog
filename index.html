@@ -1338,7 +1338,7 @@
         const hasBg = Boolean((slide.imageUrl || '').trim());
         const isClickable = slide.linkType && slide.linkType !== 'none';
         const bgStyle = hasBg
-          ? `style="background-image: url('${escapeHtml(slide.imageUrl)}'); background-size: contain; background-position: center; background-repeat: no-repeat; aspect-ratio: 10 / 3;"`
+          style="background-image: url('${escapeHtml(slide.imageUrl)}'); background-size: cover; background-position: center;"
           : '';
         const textClass = hasBg ? 'text-white' : 'text-warmDark';
         const subClass = hasBg ? 'text-white/90' : 'text-warmMuted';
