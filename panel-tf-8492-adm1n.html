@@ -289,7 +289,7 @@
         <div class="bg-white rounded-3xl border border-stone-200 p-6 sm:p-8 shadow-sm max-w-2xl space-y-6">
           <!-- Визуален преглед на хедър логото -->
           <div class="flex items-center gap-4 p-4 rounded-2xl bg-creamSoft border border-stone-200/80">
-            <div id="branding-logo-preview" class="w-14 h-14 rounded-2xl bg-warmDark text-cream font-serif font-bold text-2xl flex items-center justify-center overflow-hidden shadow-sm shrink-0">
+            <div id="branding-logo-preview" class="w-14 h-14 aspect-square rounded-2xl bg-warmDark text-cream font-serif font-bold text-2xl flex items-center justify-center overflow-hidden shrink-0">
               Е
             </div>
             <div>
@@ -552,7 +552,7 @@
 
         <!-- Снимка на корица / артикул -->
         <div class="p-4 rounded-2xl bg-creamSoft border border-stone-200/80 space-y-3">
-          <label class="block text-xs font-semibold text-warmDark">Снимка (корица на книга или снимка на артикул)</label>
+          <label class="block text-xs font-semibold text-warmDark">Основна снимка (корица или начална снимка)</label>
           <div class="flex flex-wrap items-center gap-4">
             <div id="item-img-preview" class="w-20 h-24 rounded-xl border border-stone-200 bg-cream flex items-center justify-center overflow-hidden shrink-0 text-xs text-warmMuted">
               Без снимка
@@ -561,7 +561,7 @@
               <div class="flex flex-wrap gap-2">
                 <label class="px-3.5 py-2 rounded-xl bg-warmDark text-white text-xs font-medium hover:bg-warmMuted cursor-pointer transition">
                   <span>Качи снимка от устройството</span>
-                  <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'item-image-url', refreshItemImagePreview)" />
+                  <input type="file" accept="image/*" id="item-image-file" class="hidden" onchange="handleImageUpload(event, 'item-image-url', refreshItemImagePreview)" />
                 </label>
                 <button type="button" onclick="document.getElementById('item-image-url').value=''; refreshItemImagePreview();" class="px-3 py-2 rounded-xl border border-stone-300 text-xs font-medium text-warmMuted hover:text-giftRed transition">
                   Премахни
@@ -571,6 +571,19 @@
             </div>
           </div>
         </div>
+
+        <section class="p-4 rounded-2xl bg-creamSoft border border-stone-200 space-y-3" aria-labelledby="item-gallery-label">
+          <h4 id="item-gallery-label" class="text-xs font-semibold text-warmDark">Допълнителни снимки (галерия)</h4>
+          <label class="inline-block px-3 py-2 rounded-xl bg-warmDark text-white text-xs cursor-pointer">
+            Качи снимки
+            <input type="file" accept="image/*" multiple class="sr-only" onchange="uploadGalleryImages(event)" />
+          </label>
+          <div class="flex flex-wrap gap-2">
+            <input id="item-gallery-url" type="text" inputmode="url" aria-label="Линк към допълнителна снимка" placeholder="https://..." class="min-w-0 flex-1 px-3 py-2 rounded-xl border border-stone-300 text-xs" />
+            <button type="button" onclick="addGalleryUrl()" class="px-3 py-2 rounded-xl border border-stone-300 text-xs">Добави линк</button>
+          </div>
+          <ol id="item-gallery-list" class="flex flex-wrap gap-3"></ol>
+        </section>
 
         <!-- Цена и Баджове (Жанр, Корица, Страници) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1146,47 +1159,46 @@
     /* =====================================================================
        6. КАЧВАНЕ НА СНИМКИ (SUPABASE STORAGE ИЛИ ОПТИМИЗИРАН ЛОКАЛЕН ФАЙЛ)
        ===================================================================== */
-    async function handleImageUpload(event, targetInputId, onDoneCallback) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-
-      showToast('Обработка на снимката...', '⏳');
-
-      try {
-        // Оптимизираме размера на снимката до max 1000px за бързо зареждане
-        const blob = await compressImageToBlob(file, 1000, 0.84);
-
-        if (isRemoteMode && supabaseClient) {
-          const fileName = `uploads/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
-          const { error } = await supabaseClient.storage
-            .from('media')
-            .upload(fileName, blob, { contentType: 'image/jpeg', upsert: false });
-
-          if (!error) {
-            const { data } = supabaseClient.storage.from('media').getPublicUrl(fileName);
-            document.getElementById(targetInputId).value = data.publicUrl;
-            if (onDoneCallback) onDoneCallback();
-            showToast('Снимката е качена успешно!', '✅');
-            event.target.value = '';
-            return;
-          }
-          console.warn('Supabase Storage upload fallback:', error);
+    async function uploadImage(file, isLogo = false) {
+      const blob = await compressImageToBlob(file, 1000, 0.84, isLogo);
+      if (isRemoteMode && supabaseClient) {
+        const extension = blob.type === 'image/png' ? 'png' : 'jpg';
+        const fileName = `uploads/${crypto.randomUUID()}.${extension}`;
+        try {
+          const bucket = supabaseClient.storage.from('media');
+          const { error } = await bucket.upload(fileName, blob, { contentType: blob.type, upsert: false });
+          if (!error) return bucket.getPublicUrl(fileName).data.publicUrl;
+        } catch {
+          // Keep the image as a data URL if storage is unavailable.
         }
+      }
+      return blobToDataUrl(blob);
+    }
 
-        // Локален режим или резервен вариант: конвертираме оптимизираната снимка
-        const dataUrl = await blobToDataUrl(blob);
-        document.getElementById(targetInputId).value = dataUrl;
-        if (onDoneCallback) onDoneCallback();
+    async function handleImageUpload(event, targetInputId, onDoneCallback) {
+      const input = event.target;
+      const file = input.files[0];
+      if (!file) return;
+      const draft = itemGalleryImages;
+      input.disabled = true;
+      try {
+        const url = await uploadImage(file, targetInputId === 'logo-url-input');
+        if (targetInputId === 'item-image-url' &&
+            (draft !== itemGalleryImages || document.getElementById('item-modal').classList.contains('hidden'))) return;
+        document.getElementById(targetInputId).value = url;
+        onDoneCallback?.();
         showToast('Снимката е добавена!', '✅');
-      } catch (err) {
-        console.error(err);
+      } catch {
         showToast('Неуспешно качване на снимката.', '❌');
       } finally {
-        event.target.value = '';
+        input.disabled = false;
+        input.value = '';
       }
     }
 
-    function compressImageToBlob(file, maxDim, quality) {
+    function compressImageToBlob(file, maxDim, quality, isLogo) {
+      const preserveTransparency = isLogo || /^(image\/(png|webp))$/i.test(file.type) || /\.(png|webp)$/i.test(file.name);
+      const contentType = preserveTransparency ? 'image/png' : 'image/jpeg';
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = reject;
@@ -1205,11 +1217,11 @@
               }
             }
             const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
+            canvas.width = Math.max(1, width);
+            canvas.height = Math.max(1, height);
             const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-            canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Blob error'))), 'image/jpeg', quality);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Blob error'))), contentType, quality);
           };
           img.src = reader.result;
         };
@@ -1351,6 +1363,11 @@
       document.getElementById('item-id').value = item ? item.id : '';
       document.getElementById('item-type').value = item ? (item.type || 'book') : 'book';
       document.getElementById('item-title').value = item ? (item.title || '') : '';
+      itemGalleryImages = Array.isArray(item?.galleryImages)
+        ? item.galleryImages.filter((url) => typeof url === 'string' && url.trim())
+        : [];
+      document.getElementById('item-gallery-url').value = '';
+      renderGalleryEditor();
       document.getElementById('item-image-url').value = item ? (item.imageUrl || '') : '';
       document.getElementById('item-price').value = item ? (item.price || '') : '';
       document.getElementById('item-genre').value = item ? (item.genre || '') : '';
@@ -1374,6 +1391,67 @@
       document.getElementById('item-gift-fields').classList.toggle('hidden', !checked);
     }
 
+    let itemGalleryImages = [];
+    let uploadingGallery = false;
+
+    function renderGalleryEditor() {
+      document.getElementById('item-gallery-list').innerHTML = itemGalleryImages.map((url, index) => `
+        <li class="rounded-xl border border-stone-200 bg-white p-2">
+          <img src="${escapeHtml(url)}" alt="Галерия — снимка ${index + 1}" class="w-24 h-20 object-contain" />
+          <div class="flex justify-between text-sm">
+            <button type="button" aria-label="Премести наляво" ${index === 0 ? 'disabled' : ''} onclick="editGalleryImage(${index}, -1)" class="px-2 disabled:opacity-30">←</button>
+            <button type="button" aria-label="Премести надясно" ${index === itemGalleryImages.length - 1 ? 'disabled' : ''} onclick="editGalleryImage(${index}, 1)" class="px-2 disabled:opacity-30">→</button>
+            <button type="button" aria-label="Премахни снимката" onclick="editGalleryImage(${index}, 0)" class="px-2 text-giftRed">×</button>
+          </div>
+        </li>
+      `).join('');
+    }
+
+    function editGalleryImage(index, direction) {
+      const [url] = itemGalleryImages.splice(index, 1);
+      if (direction) itemGalleryImages.splice(index + direction, 0, url);
+      renderGalleryEditor();
+    }
+
+    function addGalleryUrl() {
+      const input = document.getElementById('item-gallery-url');
+      const url = input.value.trim();
+      if (!/^https?:\/\//i.test(url)) {
+        showToast('Въведете линк към снимка с http:// или https://.', '❌');
+        return;
+      }
+      itemGalleryImages.push(url);
+      input.value = '';
+      renderGalleryEditor();
+    }
+
+    async function uploadGalleryImages(event) {
+      const input = event.target;
+      const files = Array.from(input.files);
+      if (!files.length || uploadingGallery) return;
+      const draft = itemGalleryImages;
+      uploadingGallery = true;
+      input.disabled = true;
+      showToast('Обработка на снимките...', '⏳');
+      try {
+        const results = await Promise.allSettled(files.map((file) => uploadImage(file)));
+        if (draft !== itemGalleryImages || document.getElementById('item-modal').classList.contains('hidden')) return;
+        for (const result of results) {
+          if (result.status === 'fulfilled') draft.push(result.value);
+        }
+        renderGalleryEditor();
+        if (results.some((result) => result.status === 'rejected')) {
+          showToast('Някои снимки не можаха да бъдат добавени.', '❌');
+        } else {
+          showToast('Снимките са добавени!', '✅');
+        }
+      } finally {
+        uploadingGallery = false;
+        input.disabled = false;
+        input.value = '';
+      }
+    }
+
     function refreshItemImagePreview() {
       const url = document.getElementById('item-image-url').value.trim();
       const preview = document.getElementById('item-img-preview');
@@ -1386,12 +1464,17 @@
 
     function saveItemForm(event) {
       event.preventDefault();
+      if (uploadingGallery || document.getElementById('item-image-file').disabled) {
+        showToast('Изчакайте качването на снимките.', '⏳');
+        return;
+      }
       const existingId = document.getElementById('item-id').value;
       const obj = {
         id: existingId || ('item-' + Date.now()),
         type: document.getElementById('item-type').value,
         title: document.getElementById('item-title').value.trim(),
         imageUrl: document.getElementById('item-image-url').value.trim(),
+        galleryImages: [...itemGalleryImages],
         price: document.getElementById('item-price').value.trim(),
         genre: document.getElementById('item-genre').value.trim(),
         coverType: document.getElementById('item-cover-type').value.trim(),
@@ -1407,7 +1490,7 @@
 
       if (existingId) {
         const idx = siteData.items.findIndex((x) => String(x.id) === String(existingId));
-        if (idx >= 0) siteData.items[idx] = obj;
+        if (idx >= 0) siteData.items[idx] = { ...siteData.items[idx], ...obj };
       } else {
         siteData.items.push(obj);
       }
@@ -1741,10 +1824,16 @@
 
     function refreshBrandingPreview() {
       const box = document.getElementById('branding-logo-preview');
-      if (siteData.logoUrl) {
-        box.innerHTML = `<img src="${escapeHtml(siteData.logoUrl)}" alt="" class="w-full h-full object-cover" />`;
-      } else {
+      const showInitial = () => {
+        box.classList.replace('bg-transparent', 'bg-warmDark');
         box.textContent = siteData.logoInitial || 'А';
+      };
+      if ((siteData.logoUrl || '').trim()) {
+        box.classList.replace('bg-warmDark', 'bg-transparent');
+        box.innerHTML = `<img src="${escapeHtml(siteData.logoUrl)}" alt="" class="w-full h-full object-contain" />`;
+        box.firstElementChild.addEventListener('error', showInitial);
+      } else {
+        showInitial();
       }
       document.getElementById('branding-name-preview').textContent = siteData.authorName || '';
       document.getElementById('branding-subtitle-preview').textContent = siteData.authorSubtitle || '';
