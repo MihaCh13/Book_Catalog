@@ -89,6 +89,54 @@
       padding-right: clamp(16px, 4vw, 48px);
     }
 
+    /* Мобилен хедър: един ред, мащабиран към ширината на екрана */
+    @media (max-width: 767px) {
+      .header-inner {
+        --header-control: clamp(30px, 9.4vw, 42px);
+        position: relative;
+        gap: clamp(5px, 1.8vw, 12px);
+        padding-left: clamp(10px, 3vw, 24px);
+        padding-right: clamp(10px, 3vw, 24px);
+      }
+      .header-inner .header-brand { gap: clamp(5px, 1.8vw, 12px); }
+      .header-inner .header-actions { gap: clamp(4px, 1.5vw, 10px); }
+      .header-inner #header-logo-wrap,
+      .header-inner .header-control {
+        width: var(--header-control);
+        height: var(--header-control);
+        padding: 0;
+        justify-content: center;
+      }
+      .header-inner #header-author-name { font-size: clamp(9px, 2.8vw, 16px); line-height: 1.3; }
+      .header-inner #header-author-subtitle { font-size: clamp(9px, 2.6vw, 12px); letter-spacing: 0; }
+      .header-inner #search-wrapper { flex: 1 1 0; min-width: var(--header-control); }
+      /* 16px предотвратява автоматичното увеличение на iOS при фокус */
+      .header-inner #site-search {
+        height: var(--header-control);
+        padding: 0 .5rem 0 2.25rem;
+        font-size: 16px;
+        text-overflow: ellipsis;
+      }
+      .header-inner #site-search::placeholder { font-size: 13px; }
+      .header-inner .search-icon { left: calc(var(--header-control) / 2 - 8px); }
+
+      /* При търсене полето заема целия ред на хедъра */
+      .header-inner #search-wrapper:is(:focus-within, :has(#search-dropdown:not(.hidden))) {
+        position: absolute;
+        left: clamp(10px, 3vw, 24px);
+        right: clamp(10px, 3vw, 24px);
+        z-index: 1;
+      }
+      .header-inner #search-wrapper:is(:focus-within, :has(#search-dropdown:not(.hidden))) #site-search { padding-right: 2.5rem; }
+      .header-inner:has(#search-wrapper:focus-within, #search-dropdown:not(.hidden)) :is(.header-brand, .header-actions) { visibility: hidden; }
+      .header-inner #search-wrapper:not(:focus-within, :has(#search-dropdown:not(.hidden))) #search-clear-btn { display: none; }
+    }
+
+    @media (max-width: 479px) {
+      .header-inner #search-wrapper:not(:focus-within, :has(#search-dropdown:not(.hidden))) #site-search { padding-right: 0; }
+      .header-inner #search-wrapper:not(:focus-within, :has(#search-dropdown:not(.hidden))) #site-search::placeholder { color: transparent; }
+    }
+
     /* Центриран контейнер за банера и каталога */
     .content-container {
       width: 100%;
@@ -205,12 +253,12 @@
        1. ГОРНА ЛЕНТА (100% ШИРИНА: ЛОГО | ТЪРСАЧКА | ЛЮБИМИ + ЗАПИТВАНЕ + 3 ЛИНИИ)
        ===================================================================== -->
   <header class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur border-b border-stone-200/90 shadow-sm">
-    <div class="header-inner py-3 sm:py-3.5 flex flex-wrap md:flex-nowrap items-center justify-between gap-3 lg:gap-6">
+    <div class="header-inner py-3 sm:py-3.5 flex flex-nowrap items-center justify-between gap-3 lg:gap-6">
 
       <!-- 1. Лого / Бранд блок (поддържа изображение или квадратен инициал) -->
       <button
         onclick="navigateTo('catalog')"
-        class="flex items-center gap-3 text-left group shrink-0 focus:outline-none"
+        class="header-brand flex items-center gap-3 text-left group min-w-0 md:shrink-0 focus:outline-none"
         aria-label="Към началната страница"
       >
         <div
@@ -219,22 +267,22 @@
         >
           Т
         </div>
-        <div class="leading-tight">
+        <div class="leading-tight min-w-0">
           <span
             id="header-author-name"
-            class="block font-serif font-bold text-base sm:text-lg text-warmDark group-hover:text-warmMuted transition"
+            class="block truncate font-serif font-bold text-base sm:text-lg text-warmDark group-hover:text-warmMuted transition"
           >
             Теофана Налбантова
           </span>
-          <span id="header-author-subtitle" class="block text-[11px] sm:text-xs text-warmMuted tracking-wide">
+          <span id="header-author-subtitle" class="block truncate text-[11px] sm:text-xs text-warmMuted tracking-wide">
             Авторски каталог
           </span>
         </div>
       </button>
 
       <!-- 2. Интелигентна търсачка -->
-      <div id="search-wrapper" class="relative order-3 md:order-2 w-full md:w-auto md:flex-1 md:max-w-[540px]">
-        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-warmMuted pointer-events-none">
+      <div id="search-wrapper" class="relative md:flex-1 md:max-w-[540px]">
+        <span class="search-icon absolute left-4 top-1/2 -translate-y-1/2 text-warmMuted pointer-events-none">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <circle cx="11" cy="11" r="7"></circle>
             <path stroke-linecap="round" d="M20 20l-3.5-3.5"></path>
@@ -268,13 +316,13 @@
       </div>
 
       <!-- 3. Дясна част: Любими + Направи запитване + Меню (само 3 линии) -->
-      <div class="order-2 md:order-3 flex items-center gap-2 sm:gap-3 shrink-0">
+      <div class="header-actions flex items-center gap-2 sm:gap-3 shrink-0">
         <!-- Бутон Любими (розово сърце) -->
         <button
           onclick="openFavoritesModal()"
           aria-label="Любими артикули"
           title="Любими артикули"
-          class="header-theme-control relative p-2.5 rounded-2xl border border-stone-200 bg-white hover:bg-creamSoft transition flex items-center justify-center"
+          class="header-control header-theme-control relative p-2.5 rounded-2xl border border-stone-200 bg-white hover:bg-creamSoft transition flex items-center justify-center"
         >
           <svg class="w-5 h-5 text-heartPink fill-heartPink" viewBox="0 0 24 24">
             <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
@@ -290,13 +338,14 @@
         <!-- Продълговат бутон Направи запитване -->
         <button
           onclick="openInquiryModal()"
-          class="inline-flex items-center gap-2 px-3.5 sm:px-5 py-2.5 rounded-full bg-warmDark text-white text-xs sm:text-sm font-medium hover:bg-warmMuted active:scale-[0.98] transition shadow-sm"
+          aria-label="Направи запитване"
+          title="Направи запитване"
+          class="header-control inline-flex items-center gap-2 px-3.5 sm:px-5 py-2.5 rounded-full bg-warmDark text-white text-xs sm:text-sm font-medium hover:bg-warmMuted active:scale-[0.98] transition shadow-sm"
         >
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
           </svg>
-          <span class="hidden sm:inline">Направи запитване</span>
-          <span class="sm:hidden">Запитване</span>
+          <span class="hidden md:inline whitespace-nowrap">Направи запитване</span>
         </button>
 
         <!-- Бутон за менюто (САМО 3 хоризонтални линии, без текст и без стрелка) -->
@@ -307,7 +356,7 @@
             aria-expanded="false"
             aria-haspopup="true"
             aria-label="Навигация"
-            class="p-2.5 rounded-2xl border border-stone-200 bg-white hover:bg-creamSoft text-warmDark flex items-center justify-center transition"
+            class="header-control p-2.5 rounded-2xl border border-stone-200 bg-white hover:bg-creamSoft text-warmDark flex items-center justify-center transition"
           >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -873,7 +922,7 @@
           title: 'Зимни писма до никого',
           shortDescription: 'Нежна история за вторите шансове, неизказаните думи и срещите, които променят живота ни.',
           fullDescription: '„Зимни писма до никого“ е завладяващ съвременен роман за вторите шансове, неизказаните думи и онези тихи срещи, които променят посоката на живота ни. Луксозно издание на кремава хартия, подходящо за уютни вечери с чаша чай.',
-          price: '9.70 € / 18.97 лв.',
+          price: '9.70 €',
           imageUrl: '',
           coverColor: '#E7D4B5',
           genre: 'Съвременен роман',
@@ -890,7 +939,7 @@
           title: 'Под светлината на фенера (Подаръчен сет)',
           shortDescription: 'Сборник с 18 разкази в крафт опаковка с авторски книгоразделител и картичка.',
           fullDescription: 'Специално подаръчно издание на сборника „Под светлината на фенера“ — 18 кратки истории за малките чудеса в ежедневието и светлината в студените дни. Пристига в красива крафт опаковка, готова за подаряване.',
-          price: '12.50 € / 24.45 лв.',
+          price: '12.50 €',
           imageUrl: '',
           coverColor: '#D8C09E',
           genre: 'Разкази и есета',
@@ -907,7 +956,7 @@
           title: 'Празничен комплект (Двете книги)',
           shortDescription: 'Двете авторски заглавия в лимитирана крафт кутия. В момента тиражът е изчерпан.',
           fullDescription: 'Лимитиран празничен комплект, обединяващ двете авторски книги в елегантна крафт кутия с панделка. В момента тиражът е изчерпан, но скоро очакваме ново зареждане.',
-          price: '18.40 € / 35.99 лв.',
+          price: '18.40 €',
           imageUrl: '',
           coverColor: '#CFC3B4',
           genre: 'Комплект',
@@ -1093,6 +1142,25 @@
       });
     });
 
+    /* Цените са само в евро: премахва стари левови суми и добавя „€“ към чисто число. */
+    function toEuroPrice(value) {
+      const amount = '\\d[\\d\\s.,]*';
+      const leva = new RegExp(`[/|(]?\\s*(?:${amount}(?:лева|лв\\.?|BGN)|BGN\\s*${amount})\\s*\\)?`, 'gi');
+      const price = String(value ?? '')
+        .replace(leva, ' ')
+        .replace(/EUR|евро/gi, '€')
+        .replace(/^[\s/|]+|[\s/|]+$/g, '');
+      return /^\d[\d\s.,]*$/.test(price) ? `${price} €` : price;
+    }
+
+    function withEuroPrices(items) {
+      return items.map((item) => ({
+        ...item,
+        price: toEuroPrice(item.price),
+        promoPrice: toEuroPrice(item.promoPrice)
+      }));
+    }
+
     function mergeSiteData(defaults, incoming) {
       return {
         ...defaults,
@@ -1102,7 +1170,7 @@
         delivery: { ...defaults.delivery, ...(incoming.delivery || {}) },
         contact: { ...defaults.contact, ...(incoming.contact || {}) },
         banners: Array.isArray(incoming.banners) ? incoming.banners : defaults.banners,
-        items: Array.isArray(incoming.items) ? incoming.items : defaults.items,
+        items: Array.isArray(incoming.items) ? withEuroPrices(incoming.items) : defaults.items,
         socials: Array.isArray(incoming.socials) ? incoming.socials : defaults.socials,
         customFooterSections: Array.isArray(incoming.customFooterSections) ? incoming.customFooterSections : []
       };

@@ -127,34 +127,36 @@
 
     <!-- ГОРНА ЛЕНТА НА АДМИНА -->
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200 shadow-sm">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-nowrap items-center justify-between gap-2 sm:gap-3">
         <!-- Бранд и статус -->
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-warmDark text-cream font-serif font-bold text-lg flex items-center justify-center shadow-sm shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-3 min-w-0">
+          <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-warmDark text-cream font-serif font-bold text-lg flex items-center justify-center shadow-sm shrink-0">
             А
           </div>
-          <div class="leading-tight">
-            <h1 class="font-serif font-bold text-base sm:text-lg text-warmDark">Управление на каталога</h1>
-            <div class="flex items-center gap-2 mt-0.5">
-              <span id="connection-badge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
-                Локален демо режим
+          <div class="leading-tight min-w-0">
+            <h1 class="font-serif font-bold text-xs sm:text-base lg:text-lg text-warmDark truncate">Управление<span class="hidden md:inline"> на каталога</span></h1>
+            <div class="flex items-center gap-1 sm:gap-2 mt-0.5 whitespace-nowrap">
+              <span id="connection-badge" class="inline-flex items-center text-[10px] sm:text-[11px] font-semibold px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                <span class="hidden md:inline">Локален&nbsp;</span>Демо<span class="hidden md:inline">&nbsp;режим</span>
               </span>
-              <span id="unsaved-indicator" class="hidden text-[11px] font-semibold text-giftRed">
-                ● Незапазени промени
+              <span id="unsaved-indicator" class="hidden text-[11px] font-semibold text-giftRed" title="Незапазени промени">
+                ●<span class="sr-only lg:not-sr-only"> Незапазени промени</span>
               </span>
             </div>
           </div>
         </div>
 
         <!-- Действия -->
-        <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+        <div class="flex items-center gap-1 sm:gap-2.5 shrink-0 whitespace-nowrap">
           <a
             href="index.html"
             target="_blank"
             rel="noopener noreferrer"
-            class="px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-warmDark text-xs sm:text-sm font-medium hover:bg-creamSoft transition inline-flex items-center gap-1.5"
+            aria-label="Отвори сайта"
+            title="Отвори сайта"
+            class="w-8 h-9 sm:w-auto sm:h-auto justify-center sm:px-3.5 sm:py-2.5 rounded-xl border border-stone-300 bg-white text-warmDark text-xs sm:text-sm font-medium hover:bg-creamSoft transition inline-flex items-center gap-1.5"
           >
-            <span>Отвори сайта</span>
+            <span class="hidden sm:inline">Отвори сайта</span>
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
             </svg>
@@ -163,21 +165,25 @@
           <button
             id="publish-btn"
             onclick="publishSiteData()"
-            class="px-4 sm:px-5 py-2.5 rounded-xl bg-warmDark text-white text-xs sm:text-sm font-semibold hover:bg-warmMuted active:scale-[0.98] transition shadow-sm inline-flex items-center gap-2"
+            class="h-9 sm:h-auto px-2 sm:px-4 lg:px-5 sm:py-2.5 rounded-xl bg-warmDark text-white text-[11px] sm:text-sm font-semibold hover:bg-warmMuted active:scale-[0.98] transition shadow-sm inline-flex items-center gap-2"
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <svg class="hidden sm:block w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
             </svg>
-            <span>Публикувай промените</span>
+            <span>Публикувай<span class="hidden md:inline"> промените</span></span>
           </button>
 
           <button
             id="logout-btn"
             onclick="handleLogout()"
-            class="hidden px-3 py-2.5 rounded-xl border border-stone-200 text-warmMuted hover:text-giftRed hover:bg-red-50 text-xs sm:text-sm font-medium transition"
+            class="hidden w-8 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-2.5 rounded-xl border border-stone-200 text-warmMuted hover:text-giftRed hover:bg-red-50 text-xs sm:text-sm font-medium transition"
+            aria-label="Изход от профила"
             title="Изход от профила"
           >
-            Изход
+            <svg class="w-4 h-4 mx-auto sm:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 16l4-4m0 0l-4-4m4 4H8m4 8H6a2 2 0 01-2-2V6a2 2 0 012-2h6" />
+            </svg>
+            <span class="hidden sm:inline">Изход</span>
           </button>
         </div>
       </div>
@@ -644,8 +650,8 @@
         <!-- Цена и Баджове (Жанр, Корица, Страници) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-semibold text-warmDark mb-1.5">Цена</label>
-            <input id="item-price" type="text" oninput="calculateItemPromo()" placeholder="Напр. 9.70 € / 18.97 лв." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-kraft" />
+            <label class="block text-xs font-semibold text-warmDark mb-1.5">Цена (€)</label>
+            <input id="item-price" type="text" oninput="calculateItemPromo()" onchange="formatEuroInput(this)" placeholder="Напр. 9.70 €" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-kraft" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-warmDark mb-1.5">Жанр (бадж)</label>
@@ -675,8 +681,8 @@
             <label class="text-xs font-semibold">Отстъпка (%)
               <input id="item-discount-percent" type="number" min="1" max="99" step="1" disabled oninput="calculateItemPromo()" class="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
             </label>
-            <label class="text-xs font-semibold">Промоционална цена
-              <input id="item-promo-price" type="text" disabled class="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
+            <label class="text-xs font-semibold">Промоционална цена (€)
+              <input id="item-promo-price" type="text" disabled onchange="formatEuroInput(this)" placeholder="Напр. 8.50 €" class="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm" />
               <span class="mt-1 block font-normal text-warmMuted">Преизчислява се при промяна на цената или процента. Можете да я редактирате.</span>
             </label>
           </div>
@@ -951,7 +957,7 @@
           title: 'Зимни писма до никого',
           shortDescription: 'Нежна история за вторите шансове, неизказаните думи и срещите, които променят живота ни.',
           fullDescription: '„Зимни писма до никого“ е завладяващ съвременен роман за вторите шансове, неизказаните думи и онези тихи срещи, които променят посоката на живота ни. Луксозно издание на кремава хартия, подходящо за уютни вечери с чаша чай.',
-          price: '9.70 € / 18.97 лв.',
+          price: '9.70 €',
           imageUrl: '',
           coverColor: '#E7D4B5',
           genre: 'Съвременен роман',
@@ -968,7 +974,7 @@
           title: 'Под светлината на фенера (Подаръчен сет)',
           shortDescription: 'Сборник с 18 разкази в крафт опаковка с авторски книгоразделител и картичка.',
           fullDescription: 'Специално подаръчно издание на сборника „Под светлината на фенера“ — 18 кратки истории за малките чудеса в ежедневието и светлината в студените дни. Пристига в красива крафт опаковка, готова за подаряване.',
-          price: '12.50 € / 24.45 лв.',
+          price: '12.50 €',
           imageUrl: '',
           coverColor: '#D8C09E',
           genre: 'Разкази и есета',
@@ -985,7 +991,7 @@
           title: 'Празничен комплект (Двете книги)',
           shortDescription: 'Двете авторски заглавия в лимитирана крафт кутия. В момента тиражът е изчерпан.',
           fullDescription: 'Лимитиран празничен комплект, обединяващ двете авторски книги в елегантна крафт кутия с панделка. В момента тиражът е изчерпан, но скоро очакваме ново зареждане.',
-          price: '18.40 € / 35.99 лв.',
+          price: '18.40 €',
           imageUrl: '',
           coverColor: '#CFC3B4',
           genre: 'Комплект',
@@ -1106,8 +1112,8 @@
       const logoutBtn = document.getElementById('logout-btn');
 
       if (isRemoteMode) {
-        badge.textContent = 'Свързан онлайн (Supabase)';
-        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200';
+        badge.innerHTML = 'Онлайн<span class="hidden md:inline">&nbsp;(Supabase)</span>';
+        badge.className = 'inline-flex items-center text-[10px] sm:text-[11px] font-semibold px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200';
         demoBanner.classList.add('hidden');
         logoutBtn.classList.remove('hidden');
       } else {
@@ -1130,6 +1136,25 @@
     /* =====================================================================
        5. ЗАРЕЖДАНЕ И ПУБЛИКУВАНЕ НА ДАННИТЕ
        ===================================================================== */
+    /* Цените са само в евро: премахва стари левови суми и добавя „€“ към чисто число. */
+    function toEuroPrice(value) {
+      const amount = '\\d[\\d\\s.,]*';
+      const leva = new RegExp(`[/|(]?\\s*(?:${amount}(?:лева|лв\\.?|BGN)|BGN\\s*${amount})\\s*\\)?`, 'gi');
+      const price = String(value ?? '')
+        .replace(leva, ' ')
+        .replace(/EUR|евро/gi, '€')
+        .replace(/^[\s/|]+|[\s/|]+$/g, '');
+      return /^\d[\d\s.,]*$/.test(price) ? `${price} €` : price;
+    }
+
+    function withEuroPrices(items) {
+      return items.map((item) => ({
+        ...item,
+        price: toEuroPrice(item.price),
+        promoPrice: toEuroPrice(item.promoPrice)
+      }));
+    }
+
     function mergeSiteData(defaults, incoming) {
       return {
         ...defaults,
@@ -1139,7 +1164,7 @@
         delivery: { ...defaults.delivery, ...(incoming.delivery || {}) },
         contact: { ...defaults.contact, ...(incoming.contact || {}) },
         banners: Array.isArray(incoming.banners) ? incoming.banners : defaults.banners,
-        items: Array.isArray(incoming.items) ? incoming.items : defaults.items,
+        items: Array.isArray(incoming.items) ? withEuroPrices(incoming.items) : defaults.items,
         socials: Array.isArray(incoming.socials) ? incoming.socials : defaults.socials,
         customFooterSections: Array.isArray(incoming.customFooterSections) ? incoming.customFooterSections : []
       };
@@ -1207,10 +1232,10 @@
 
       btn.disabled = false;
       btn.innerHTML = `
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <svg class="hidden sm:block w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
         </svg>
-        <span>Публикувай промените</span>
+        <span>Публикувай<span class="hidden md:inline"> промените</span></span>
       `;
     }
 
@@ -1550,9 +1575,14 @@
         showToast('Изчакайте качването на снимките.', '⏳');
         return;
       }
+      const price = toEuroPrice(document.getElementById('item-price').value);
+      if (!price && document.getElementById('item-price').value.trim()) {
+        showToast('Въведете цената в евро (€).', '❌');
+        return;
+      }
       const hasDiscount = document.getElementById('item-has-discount').checked;
       const discountPercent = document.getElementById('item-discount-percent').valueAsNumber;
-      const promoPrice = document.getElementById('item-promo-price').value.trim();
+      const promoPrice = toEuroPrice(document.getElementById('item-promo-price').value);
       const validPercent = Number.isInteger(discountPercent) && discountPercent >= 1 && discountPercent <= 99;
       if (hasDiscount && (!validPercent || !promoPrice)) {
         showToast('Въведете процент от 1 до 99 и промоционална цена.', '❌');
@@ -1565,7 +1595,7 @@
         title: document.getElementById('item-title').value.trim(),
         imageUrl: document.getElementById('item-image-url').value.trim(),
         galleryImages: [...itemGalleryImages],
-        price: document.getElementById('item-price').value.trim(),
+        price,
         hasDiscount,
         discountPercent: validPercent ? discountPercent : undefined,
         promoPrice,
@@ -2216,10 +2246,15 @@
       });
     }
 
+    // Левова сума без евро остава в полето, за да може авторът да я поправи.
+    function formatEuroInput(input) {
+      input.value = toEuroPrice(input.value) || input.value.trim();
+    }
+
     function calculateItemPromo() {
       if (!document.getElementById('item-has-discount').checked) return;
       document.getElementById('item-promo-price').value = discountedPrice(
-        document.getElementById('item-price').value,
+        toEuroPrice(document.getElementById('item-price').value),
         document.getElementById('item-discount-percent').valueAsNumber
       );
     }
